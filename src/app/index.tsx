@@ -1,17 +1,15 @@
-import { Text, View, StyleSheet } from "react-native";
+import { Link } from "expo-router";
+import { Text } from "react-native";
+import { Screen } from "@/components/Screen";
+import { APP_NAME } from "@/constants/config";
 
 export default function Index() {
   return (
-    <View style={styles.container}>
-      <Text>Edit src/app/index.tsx to edit this screen.</Text>
-    </View>
+    <Screen title={APP_NAME}>
+      <Text>Share expenses, track balances, and settle up with your room.</Text>
+      <Link href="/rooms">Explore rooms locally</Link>
+      <Link href="/auth/login">Log in</Link>
+      <Link href="/auth/signup">Sign up</Link>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
