@@ -7,15 +7,22 @@ import { useRoom } from "@/features/rooms/useRoom";
 import { formatCurrency } from "@/lib/currency";
 import { useExpenseStore } from "@/store/expenseStore";
 import { router, Stack } from "expo-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
-  FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ExpenseForm } from "./components/ExpenseForm";
+import { AddExpenseSheet } from "./components/AddExpenseSheet";
+import { BrandButton } from "@/components/brand/BrandButton";
 
 export function ExpensesScreen() {
   const room = useRoom();
+  const [expenseOpen, setExpenseOpen] = useState(false);
   const allExpenses = useExpenseStore((state) => state.expenses);
   const expenses = useMemo(
     () =>
@@ -69,7 +76,10 @@ export function ExpensesScreen() {
           contentContainerStyle={styles.content}
           ListHeaderComponent={
             <View>
-              <ExpenseForm key={room.id} room={room} />
+              <BrandButton
+                title="Add expense"
+                onPress={() => setExpenseOpen(true)}
+              />
               <View style={styles.historyHeading}>
                 <SectionHeading title="Room expenses" />
                 <BrandText style={styles.count}>
@@ -114,12 +124,17 @@ export function ExpensesScreen() {
                 Your first shared expense starts here
               </BrandText>
               <BrandText style={styles.detail}>
-                Save a purchase above to see it in your room’s history.
+                Tap Add expense to record a purchase for your room.
               </BrandText>
             </View>
           }
         />
       </KeyboardAvoidingView>
+      <AddExpenseSheet
+        room={room}
+        visible={expenseOpen}
+        onClose={() => setExpenseOpen(false)}
+      />
     </SafeAreaView>
   );
 }

@@ -104,7 +104,7 @@ export function DashboardScreen() {
               />
             </Animated.View>
             <DashboardQuickActions
-              onExpenses={() => roomRoute("expenses")}
+              onExpenses={() => setSheet("expense")}
               onContribution={() => recordFor()}
               onMembers={() => roomRoute("members")}
             />
@@ -162,6 +162,7 @@ export function DashboardScreen() {
         onClose={() => setSheet(null)}
         onRecord={recordFor}
         onRoomRoute={roomRoute}
+        onAddExpense={() => setSheet("expense")}
       />
     </SafeAreaView>
   );

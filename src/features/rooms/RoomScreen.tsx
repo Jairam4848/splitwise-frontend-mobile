@@ -14,7 +14,8 @@ import { formatCurrency } from "@/lib/currency";
 import { useDashboardStore } from "@/store/dashboardStore";
 import { useExpenseStore } from "@/store/expenseStore";
 import { Link, router, Stack } from "expo-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { AddExpenseSheet } from "@/features/expenses/components/AddExpenseSheet";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -23,6 +24,7 @@ import { RoomTools } from "./components/RoomTools";
 
 export function RoomScreen() {
   const room = useRoom();
+  const [expenseOpen, setExpenseOpen] = useState(false);
   const allExpenses = useExpenseStore((state) => state.expenses);
   const allPayments = useExpenseStore((state) => state.payments);
   const overview = useMemo(() => {
@@ -114,7 +116,7 @@ export function RoomScreen() {
           outstanding={overview.outstanding}
           count={overview.count}
           currency={room.currency}
-          onAddExpense={() => route("expenses")}
+          onAddExpense={() => setExpenseOpen(true)}
           onSettle={() => route("settlement")}
         />
         <RoomTools roomId={room.id} />
@@ -235,6 +237,11 @@ export function RoomScreen() {
           <BrandIcon name="arrow" size={18} color={colors.sageInk} />
         </Pressable>
       </ScrollView>
+      <AddExpenseSheet
+        room={room}
+        visible={expenseOpen}
+        onClose={() => setExpenseOpen(false)}
+      />
     </SafeAreaView>
   );
 }

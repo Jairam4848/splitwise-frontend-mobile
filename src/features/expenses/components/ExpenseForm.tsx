@@ -17,27 +17,39 @@ import {
 import { useExpenseForm } from "../useExpenseForm";
 import { ExpenseMembers } from "./ExpenseMembers";
 
-export function ExpenseForm({ room }: { room: Room }) {
+export function ExpenseForm({
+  room,
+  onSaved,
+  showHeading = true,
+}: {
+  room: Room;
+  onSaved?: () => void;
+  showHeading?: boolean;
+}) {
   const { form, errors, shares, change, toggleMember, save } =
     useExpenseForm(room);
   const descriptionRef = useRef<ComponentRef<typeof TextInput>>(null);
   const amountRef = useRef<ComponentRef<typeof TextInput>>(null);
   function submit() {
     const nextErrors = save();
-    if (!nextErrors) Keyboard.dismiss();
-    else if (nextErrors.description) descriptionRef.current?.focus();
+    if (!nextErrors) {
+      Keyboard.dismiss();
+      onSaved?.();
+    } else if (nextErrors.description) descriptionRef.current?.focus();
     else if (nextErrors.amount) amountRef.current?.focus();
   }
   return (
     <View style={styles.form}>
-      <View className="gap-3">
-        <BrandText weight="displaySemibold" style={styles.title}>
-          Add an expense
-        </BrandText>
-        <BrandText style={styles.subtitle}>
-          A shared purchase. A fair split.
-        </BrandText>
-      </View>
+      {showHeading ? (
+        <View className="gap-3">
+          <BrandText weight="displaySemibold" style={styles.title}>
+            Add an expense
+          </BrandText>
+          <BrandText style={styles.subtitle}>
+            A shared purchase. A fair split.
+          </BrandText>
+        </View>
+      ) : null}
       <View style={styles.room}>
         <BrandIcon name="home" size={16} color="#49674A" />
         <BrandText weight="medium" style={styles.roomName}>

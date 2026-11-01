@@ -16,6 +16,7 @@ import { BudgetForm, ContributionForm } from "../DashboardForms";
 import { monthLabel } from "../calculations";
 import type { DashboardSheetName, RoomSection } from "@/types/dashboard";
 import { colors } from "@/constants/colors";
+import { ExpenseForm } from "@/features/expenses/components/ExpenseForm";
 
 const sheetTitles: Record<DashboardSheetName, string> = {
   rooms: "Your shared spaces",
@@ -24,6 +25,7 @@ const sheetTitles: Record<DashboardSheetName, string> = {
   plan: "A little planning ahead",
   bills: "Bills on the horizon",
   activity: "The room’s recent story",
+  expense: "Add an expense",
 };
 
 type DashboardSheetsProps = {
@@ -37,6 +39,7 @@ type DashboardSheetsProps = {
   onClose: () => void;
   onRecord: (memberId?: string) => void;
   onRoomRoute: (section: RoomSection) => void;
+  onAddExpense: () => void;
 };
 
 export function DashboardSheets({
@@ -50,6 +53,7 @@ export function DashboardSheets({
   onClose,
   onRecord,
   onRoomRoute,
+  onAddExpense,
 }: DashboardSheetsProps) {
   return (
     <DashboardSheet
@@ -57,6 +61,14 @@ export function DashboardSheets({
       title={sheet ? sheetTitles[sheet] : ""}
       onClose={onClose}
     >
+      {sheet === "expense" ? (
+        <ExpenseForm
+          key={room.id}
+          room={room}
+          showHeading={false}
+          onSaved={onClose}
+        />
+      ) : null}
       {sheet === "rooms" ? (
         <>
           {rooms.map((item, index) => (
@@ -172,10 +184,7 @@ export function DashboardSheets({
               Nothing planned for this month.
             </BrandText>
           ) : null}
-          <BrandButton
-            title="Add an actual bill"
-            onPress={() => onRoomRoute("expenses")}
-          />
+          <BrandButton title="Add an actual bill" onPress={onAddExpense} />
         </>
       ) : null}
     </DashboardSheet>

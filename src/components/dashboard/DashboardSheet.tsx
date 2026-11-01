@@ -59,6 +59,7 @@ export function DashboardSheet({
             <IconButton icon="close" label="Close dialog" onPress={onClose} />
           </View>
           <ScrollView
+            key={title}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.content}
           >
