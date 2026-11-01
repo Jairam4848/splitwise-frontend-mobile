@@ -22,29 +22,42 @@ export function CenterExpensesTab({
 }) {
   const selected = useSharedValue(active ? 1 : 0);
   const press = useSharedValue(0);
+  const orbit = useSharedValue(active ? 170 : 0);
+  const ripple = useSharedValue(1);
   useEffect(() => {
     selected.set(
       withTiming(active ? 1 : 0, {
-        duration: 540,
-        easing,
+        duration: 650,
+        easing: Easing.inOut(Easing.quad),
         reduceMotion: ReduceMotion.System,
       }),
     );
-  }, [active, selected]);
-  const diamondStyle = useAnimatedStyle(() => ({
+    orbit.set(
+      withTiming(active ? 170 : 0, {
+        duration: 950,
+        easing: Easing.inOut(Easing.cubic),
+        reduceMotion: ReduceMotion.System,
+      }),
+    );
+  }, [active, selected, orbit]);
+  const orbStyle = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(
       selected.get(),
       [0, 1],
-      ["#302945", "#7B62CC"],
+      ["#302D42", "#7B62CC"],
     ),
     transform: [
-      { translateY: -2 * selected.get() },
-      { rotate: `${45 + 4 * selected.get() + 3 * press.get()}deg` },
-      { scale: 1 - 0.08 * press.get() },
+      { translateY: -2 * selected.get() + press.get() },
+      { scale: 1 + 0.02 * selected.get() - 0.07 * press.get() },
     ],
   }));
-  const iconStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${-45 - 4 * selected.get() - 3 * press.get()}deg` }],
+  const orbitStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${orbit.get()}deg` }],
+    opacity: 0.5 + 0.5 * selected.get(),
+  }));
+  const rippleStyle = useAnimatedStyle(() => ({
+    opacity: 0.35 * (1 - ripple.get()),
+    transform: [{ scale: 0.7 + 0.5 * ripple.get() }],
   }));
   const haloStyle = useAnimatedStyle(() => ({
     opacity: 0.5 + 0.4 * selected.get(),
@@ -56,11 +69,21 @@ export function CenterExpensesTab({
       accessibilityRole="tab"
       accessibilityLabel="Expenses"
       accessibilityState={{ selected: active }}
-      onPress={onPress}
+      onPress={() => {
+        ripple.set(0);
+        ripple.set(
+          withTiming(1, {
+            duration: 900,
+            easing: Easing.out(Easing.cubic),
+            reduceMotion: ReduceMotion.System,
+          }),
+        );
+        onPress();
+      }}
       onPressIn={() =>
         press.set(
           withTiming(1, {
-            duration: 160,
+            duration: 200,
             easing,
             reduceMotion: ReduceMotion.System,
           }),
@@ -69,7 +92,7 @@ export function CenterExpensesTab({
       onPressOut={() =>
         press.set(
           withTiming(0, {
-            duration: 420,
+            duration: 550,
             easing,
             reduceMotion: ReduceMotion.System,
           }),
@@ -79,16 +102,21 @@ export function CenterExpensesTab({
     >
       <View style={styles.artwork}>
         <Animated.View pointerEvents="none" style={[styles.halo, haloStyle]} />
-        <Animated.View style={[styles.diamond, diamondStyle]}>
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.ripple, rippleStyle]}
+        />
+        <Animated.View pointerEvents="none" style={[styles.orbit, orbitStyle]}>
+          <View style={styles.orbitDot} />
+        </Animated.View>
+        <Animated.View style={[styles.orb, orbStyle]}>
           <View pointerEvents="none" style={styles.highlight} />
-          <Animated.View style={iconStyle}>
-            <BrandIcon
-              name="receipt"
-              size={23}
-              color="#FFFFFF"
-              strokeWidth={1.8}
-            />
-          </Animated.View>
+          <BrandIcon
+            name="receipt"
+            size={23}
+            color="#FFFFFF"
+            strokeWidth={1.8}
+          />
         </Animated.View>
       </View>
       <BrandText
@@ -120,31 +148,57 @@ const styles = StyleSheet.create({
   },
   halo: {
     position: "absolute",
-    width: 68,
-    height: 68,
+    width: 62,
+    height: 62,
     borderRadius: 34,
     backgroundColor: "#E8DFF9",
-    borderWidth: 1,
-    borderColor: "#D5C5EE",
   },
-  diamond: {
-    width: 48,
-    height: 48,
-    borderRadius: 15,
+  orb: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: "#9D87C5",
+    borderColor: "#FFFFFF40",
     boxShadow: "0px 5px 10px rgba(68, 45, 102, 0.22)",
+  },
+  ripple: {
+    position: "absolute",
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    borderWidth: 2,
+    borderColor: "#A38AD9",
+    backgroundColor: "#D7C8F322",
+  },
+  orbit: {
+    position: "absolute",
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    borderWidth: 1.5,
+    borderColor: "#E8E1F0",
+    borderTopColor: "#9F83D8",
+    borderRightColor: "#9F83D8",
+  },
+  orbitDot: {
+    position: "absolute",
+    top: -2.5,
+    left: 30,
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: "#9374D0",
   },
   highlight: {
     position: "absolute",
     top: 5,
-    left: 12,
-    width: 21,
-    height: 1,
-    borderRadius: 1,
-    backgroundColor: "#FFFFFF55",
+    left: 10,
+    width: 30,
+    height: 17,
+    borderRadius: 15,
+    backgroundColor: "#FFFFFF0D",
   },
   label: { fontSize: 10, lineHeight: 15, color: "#7F798B" },
   activeLabel: { color: "#644BA9" },

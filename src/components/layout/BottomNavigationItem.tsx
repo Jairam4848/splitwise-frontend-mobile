@@ -1,3 +1,6 @@
+import { BrandIcon, type BrandIconName } from "@/components/brand/BrandIcon";
+import { BrandText } from "@/components/brand/BrandText";
+import type { BottomTab } from "@/types/navigation";
 import { useEffect } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated, {
@@ -8,9 +11,6 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
-import { BrandIcon, type BrandIconName } from "@/components/brand/BrandIcon";
-import { BrandText } from "@/components/brand/BrandText";
-import type { BottomTab } from "@/types/navigation";
 
 const easing = Easing.bezier(0.22, 1, 0.36, 1);
 
@@ -108,7 +108,7 @@ export function BottomNavigationItem({
           <Animated.View style={[styles.layer, activeStyle]}>
             <BrandIcon
               name={icon}
-              size={22}
+              size={18}
               color={prominent ? "#FFFFFF" : "#6A53B3"}
               strokeWidth={2}
             />
@@ -152,9 +152,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   icon: {
-    width: 36,
-    height: 34,
-    borderRadius: 12,
+    padding: 7,
+    borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
   },

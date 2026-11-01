@@ -1,7 +1,7 @@
+import type { BottomTab } from "@/types/navigation";
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import type { BottomTab } from "@/types/navigation";
 import { BottomNavigationItem } from "./BottomNavigationItem";
 import { CenterExpensesTab } from "./CenterExpensesTab";
 
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     minWidth: 92,
     flexDirection: "row",
     alignItems: "center",
-    borderRadius: 23,
+    borderRadius: 14,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "#EAE7F0",
