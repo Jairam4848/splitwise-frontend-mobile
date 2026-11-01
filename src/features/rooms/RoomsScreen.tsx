@@ -1,6 +1,3 @@
-import { Link, router, Stack } from "expo-router";
-import { FlatList, Pressable, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { BrandButton } from "@/components/brand/BrandButton";
 import { BrandIcon } from "@/components/brand/BrandIcon";
 import { BrandMark } from "@/components/brand/BrandMark";
@@ -10,6 +7,9 @@ import { colors } from "@/constants/colors";
 import { useAuthStore } from "@/store/authStore";
 import { useDashboardStore } from "@/store/dashboardStore";
 import { useRoomStore } from "@/store/roomStore";
+import { Link, router, Stack } from "expo-router";
+import { FlatList, Pressable, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { RoomListCard } from "./components/RoomListCard";
 import { RoomsEmptyState } from "./components/RoomsEmptyState";
 
@@ -86,11 +86,6 @@ export function RoomsScreen() {
           </View>
         }
         ListEmptyComponent={RoomsEmptyState}
-        ListFooterComponent={
-          <BrandText style={styles.footer}>
-            Preview mode · Rooms reset when the app restarts.
-          </BrandText>
-        }
       />
     </SafeAreaView>
   );
