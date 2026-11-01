@@ -1,15 +1,6 @@
 import { router } from "expo-router";
-import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, {
-  Easing,
-  ReduceMotion,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
-import type { BrandIconName } from "@/components/brand/BrandIcon";
 import type { BottomTab } from "@/types/navigation";
 import { BottomNavigationItem } from "./BottomNavigationItem";
 
@@ -26,58 +17,45 @@ export function BottomNavigation({
   onExpenses,
   onSettle,
 }: BottomNavigationProps) {
-  const items: { label: BottomTab; icon: BrandIconName; action: () => void }[] =
-    [
-      { label: "Home", icon: "home", action: onHome },
-      {
-        label: "Rooms",
-        icon: "users",
-        action: () => router.navigate("/rooms"),
-      },
-      { label: "Expenses", icon: "receipt", action: onExpenses },
-      { label: "Settle", icon: "wallet", action: onSettle },
-      { label: "You", icon: "user", action: () => router.navigate("/profile") },
-    ];
-  const activeIndex = items.findIndex((item) => item.label === activeTab);
-  const position = useSharedValue(activeIndex);
-  const railWidth = useSharedValue(0);
-  useEffect(() => {
-    position.set(
-      withTiming(activeIndex, {
-        duration: 520,
-        easing: Easing.bezier(0.22, 1, 0.36, 1),
-        reduceMotion: ReduceMotion.System,
-      }),
-    );
-  }, [activeIndex, position]);
-  const selectionStyle = useAnimatedStyle(() => ({
-    width: Math.max(0, railWidth.get() / 5 - 4),
-    opacity: railWidth.get() > 0 ? 1 : 0,
-    transform: [{ translateX: (position.get() * railWidth.get()) / 5 + 2 }],
-  }));
   return (
     <SafeAreaView edges={["bottom", "left", "right"]} style={styles.safeArea}>
-      <View style={styles.margin}>
-        <View style={styles.dock}>
-          <View
-            accessibilityRole="tablist"
-            style={styles.rail}
-            onLayout={(event) => railWidth.set(event.nativeEvent.layout.width)}
-          >
-            <Animated.View
-              pointerEvents="none"
-              style={[styles.selection, selectionStyle]}
-            />
-            {items.map((item) => (
-              <BottomNavigationItem
-                key={item.label}
-                label={item.label}
-                icon={item.icon}
-                active={activeTab === item.label}
-                onPress={item.action}
-              />
-            ))}
-          </View>
+      <View accessibilityRole="tablist" style={styles.navigation}>
+        <View style={styles.group}>
+          <BottomNavigationItem
+            label="Home"
+            icon="home"
+            active={activeTab === "Home"}
+            onPress={onHome}
+          />
+          <BottomNavigationItem
+            label="Rooms"
+            icon="users"
+            active={activeTab === "Rooms"}
+            onPress={() => router.navigate("/rooms")}
+          />
+        </View>
+        <View style={styles.center}>
+          <BottomNavigationItem
+            label="Expenses"
+            icon="receipt"
+            active={activeTab === "Expenses"}
+            onPress={onExpenses}
+            prominent
+          />
+        </View>
+        <View style={styles.group}>
+          <BottomNavigationItem
+            label="Settle"
+            icon="wallet"
+            active={activeTab === "Settle"}
+            onPress={onSettle}
+          />
+          <BottomNavigationItem
+            label="You"
+            icon="user"
+            active={activeTab === "You"}
+            onPress={() => router.navigate("/profile")}
+          />
         </View>
       </View>
     </SafeAreaView>
@@ -86,27 +64,28 @@ export function BottomNavigation({
 
 const styles = StyleSheet.create({
   safeArea: { backgroundColor: "#F8F5EF" },
-  margin: { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 10 },
-  dock: {
+  navigation: {
     width: "100%",
-    maxWidth: 500,
+    maxWidth: 510,
     alignSelf: "center",
-    padding: 7,
-    borderRadius: 25,
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    paddingBottom: 10,
+    flexDirection: "row",
+    alignItems: "flex-end",
+    gap: 8,
+  },
+  group: {
+    flex: 1,
+    minWidth: 92,
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: 23,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#ECE8E0",
-    boxShadow: "0px 5px 22px rgba(84, 62, 38, 0.09)",
+    borderColor: "#EAE7F0",
+    paddingHorizontal: 3,
+    boxShadow: "0px 4px 16px rgba(49, 41, 78, 0.06)",
   },
-  rail: { flexDirection: "row", alignItems: "center", minHeight: 66 },
-  selection: {
-    position: "absolute",
-    top: 2,
-    bottom: 2,
-    left: 0,
-    backgroundColor: "#FFF0E6",
-    borderWidth: 1,
-    borderColor: "#F8DECC",
-    borderRadius: 18,
-  },
+  center: { width: 72, alignItems: "center", justifyContent: "flex-end" },
 });
