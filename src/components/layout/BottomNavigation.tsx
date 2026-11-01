@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { BottomTab } from "@/types/navigation";
 import { BottomNavigationItem } from "./BottomNavigationItem";
+import { CenterExpensesTab } from "./CenterExpensesTab";
 
 type BottomNavigationProps = {
   activeTab?: BottomTab;
@@ -35,12 +36,9 @@ export function BottomNavigation({
           />
         </View>
         <View style={styles.center}>
-          <BottomNavigationItem
-            label="Expenses"
-            icon="receipt"
+          <CenterExpensesTab
             active={activeTab === "Expenses"}
             onPress={onExpenses}
-            prominent
           />
         </View>
         <View style={styles.group}>
