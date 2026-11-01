@@ -1,164 +1,179 @@
+import { useMemo, useState } from "react";
+import { FlatList, Keyboard, Pressable, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { BrandIcon } from "@/components/brand/BrandIcon";
 import { BrandText } from "@/components/brand/BrandText";
-import { SectionHeading } from "@/components/dashboard/DashboardUI";
-import { categoryLabels } from "@/features/dashboard/calculations";
+import type { Category } from "@/constants/categories";
+import { monthKey } from "@/features/dashboard/calculations";
 import { RoomNotFound } from "@/features/rooms/RoomScreen";
 import { useRoom } from "@/features/rooms/useRoom";
-import { formatCurrency } from "@/lib/currency";
 import { useExpenseStore } from "@/store/expenseStore";
-import { useMemo, useState } from "react";
-import {
-  FlatList,
-  KeyboardAvoidingView,
-  Platform,
-  StyleSheet,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import type { Expense } from "@/types/expense";
+import type { Room } from "@/types/room";
 import { AddExpenseSheet } from "./components/AddExpenseSheet";
-import { BrandButton } from "@/components/brand/BrandButton";
+import { ExpenseDetailsSheet } from "./components/ExpenseDetailsSheet";
+import { ExpenseHistoryItem } from "./components/ExpenseHistoryItem";
+import { ExpenseOverview } from "./components/ExpenseOverview";
+import { expenseHistory } from "./history";
 
 export function ExpensesScreen() {
   const room = useRoom();
-  const [expenseOpen, setExpenseOpen] = useState(false);
+  return room ? <RoomExpenses key={room.id} room={room} /> : <RoomNotFound />;
+}
+
+function RoomExpenses({ room }: { room: Room }) {
   const allExpenses = useExpenseStore((state) => state.expenses);
-  const expenses = useMemo(
-    () =>
-      allExpenses
-        .filter((expense) => expense.roomId === room?.id)
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-    [allExpenses, room?.id],
+  const [period, setPeriod] = useState(() => monthKey());
+  const [category, setCategory] = useState<Category | "all">("all");
+  const [query, setQuery] = useState("");
+  const [expenseOpen, setExpenseOpen] = useState(false);
+  const [selected, setSelected] = useState<Expense | null>(null);
+  const history = useMemo(
+    () => expenseHistory(room, allExpenses, period, category, query),
+    [room, allExpenses, period, category, query],
   );
-  if (!room) return <RoomNotFound />;
+  const filtered = category !== "all" || query.trim().length > 0;
+
+  function addExpense() {
+    Keyboard.dismiss();
+    setExpenseOpen(true);
+  }
+
   return (
     <SafeAreaView style={styles.root} edges={["left", "right"]}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={
-          Platform.OS === "ios"
-            ? "padding"
-            : Platform.OS === "android"
-              ? "height"
-              : undefined
+      <FlatList
+        style={styles.list}
+        data={history.expenses}
+        keyExtractor={(expense) => expense.id}
+        extraData={room}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.content}
+        ListHeaderComponent={
+          <ExpenseOverview
+            room={room}
+            period={period}
+            category={category}
+            query={query}
+            total={history.total}
+            count={history.count}
+            topCategory={history.topCategory}
+            visibleCount={history.expenses.length}
+            onPeriod={setPeriod}
+            onCategory={setCategory}
+            onQuery={setQuery}
+            onAdd={addExpense}
+          />
         }
-      >
-        <FlatList
-          style={styles.flex}
-          data={expenses}
-          keyExtractor={(expense) => expense.id}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.content}
-          ListHeaderComponent={
-            <View>
-              <BrandButton
-                title="Add expense"
-                onPress={() => setExpenseOpen(true)}
+        renderItem={({ item }) => (
+          <ExpenseHistoryItem
+            expense={item}
+            room={room}
+            onPress={() => {
+              Keyboard.dismiss();
+              setSelected(item);
+            }}
+          />
+        )}
+        ListEmptyComponent={
+          <View style={styles.empty}>
+            <View style={styles.emptyIcon}>
+              <BrandIcon
+                name={filtered ? "receipt" : "basket"}
+                size={27}
+                color="#8A6DB5"
               />
-              <View style={styles.historyHeading}>
-                <SectionHeading title="Room expenses" />
-                <BrandText style={styles.count}>
-                  {expenses.length} recorded
-                </BrandText>
-              </View>
             </View>
-          }
-          renderItem={({ item }) => (
-            <View style={styles.expense}>
-              <View style={styles.icon}>
-                <BrandIcon name="receipt" size={19} color="#49674A" />
-              </View>
-              <View style={styles.copy}>
-                <BrandText weight="semibold" style={styles.description}>
-                  {item.description}
-                </BrandText>
-                <BrandText style={styles.detail}>
-                  Paid by{" "}
-                  {room.members.find((member) => member.id === item.paidBy)
-                    ?.name ?? "Roommate"}{" "}
-                  · {categoryLabels[item.category]}
-                </BrandText>
-                <BrandText style={styles.detail}>
-                  {new Date(item.createdAt).toLocaleDateString("en-IN", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })}{" "}
-                  · Split between {item.splitBetween.length}
-                </BrandText>
-              </View>
-              <BrandText weight="semibold" style={styles.total}>
-                {formatCurrency(item.amount, room.currency)}
+            <BrandText weight="semibold" style={styles.emptyTitle}>
+              {filtered
+                ? "No matching expenses"
+                : "No expenses for this period"}
+            </BrandText>
+            <BrandText style={styles.emptyDescription}>
+              {filtered
+                ? "Try a different search or clear your filters."
+                : "Record a shared purchase or choose a different period."}
+            </BrandText>
+            <Pressable
+              accessibilityRole="button"
+              style={styles.emptyAction}
+              onPress={
+                filtered
+                  ? () => {
+                      setQuery("");
+                      setCategory("all");
+                    }
+                  : addExpense
+              }
+            >
+              <BrandText weight="semibold" style={styles.emptyActionText}>
+                {filtered ? "Clear filters" : "Add the first expense"}
               </BrandText>
-            </View>
-          )}
-          ListEmptyComponent={
-            <View style={styles.empty}>
-              <BrandIcon name="basket" size={27} color="#49674A" />
-              <BrandText weight="semibold" style={styles.description}>
-                Your first shared expense starts here
-              </BrandText>
-              <BrandText style={styles.detail}>
-                Tap Add expense to record a purchase for your room.
-              </BrandText>
-            </View>
-          }
-        />
-      </KeyboardAvoidingView>
+            </Pressable>
+          </View>
+        }
+      />
       <AddExpenseSheet
         room={room}
         visible={expenseOpen}
         onClose={() => setExpenseOpen(false)}
+        onSaved={() => {
+          setPeriod(monthKey());
+          setCategory("all");
+          setQuery("");
+        }}
       />
+      {selected ? (
+        <ExpenseDetailsSheet
+          expense={selected}
+          room={room}
+          onClose={() => setSelected(null)}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#F5F6F2" },
-  flex: { flex: 1 },
+  root: { flex: 1, backgroundColor: "#F8F5FA" },
+  list: { flex: 1 },
   content: {
     width: "100%",
     maxWidth: 720,
     alignSelf: "center",
-    paddingHorizontal: 20,
-    paddingTop: 22,
-    paddingBottom: 30,
+    paddingHorizontal: 18,
+    paddingTop: 20,
+    paddingBottom: 25,
   },
-  historyHeading: { marginTop: 34, marginBottom: 10 },
-  count: { fontSize: 11, color: "#72786D" },
-  expense: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: 10,
-    padding: 14,
+  empty: {
+    padding: 25,
     backgroundColor: "#FFFFFF",
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#E2E7DD",
-    borderRadius: 16,
-    marginBottom: 10,
+    borderColor: "#ECE6F0",
+    alignItems: "center",
+    gap: 12,
   },
-  icon: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    backgroundColor: "#E8EDE1",
+  emptyIcon: {
+    width: 58,
+    height: 58,
+    backgroundColor: "#F2ECF8",
+    borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
   },
-  copy: { flex: 1, minWidth: 100, gap: 5 },
-  description: { fontSize: 12, lineHeight: 19 },
-  detail: { color: "#72786D", fontSize: 10, lineHeight: 16 },
-  total: { fontSize: 13, flexShrink: 1 },
-  empty: {
-    padding: 22,
-    gap: 10,
-    alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E2E7DD",
-    borderRadius: 18,
+  emptyTitle: { fontSize: 15, textAlign: "center" },
+  emptyDescription: {
+    fontSize: 12,
+    lineHeight: 20,
+    color: "#8B7F96",
+    textAlign: "center",
   },
+  emptyAction: {
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: 16,
+  },
+  emptyActionText: { fontSize: 12, color: "#7155A7" },
 });

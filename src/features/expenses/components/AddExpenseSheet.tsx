@@ -7,10 +7,12 @@ export function AddExpenseSheet({
   room,
   visible,
   onClose,
+  onSaved,
 }: {
   room: Room;
   visible: boolean;
   onClose: () => void;
+  onSaved?: () => void;
 }) {
   function close() {
     Keyboard.dismiss();
@@ -23,7 +25,10 @@ export function AddExpenseSheet({
           key={room.id}
           room={room}
           showHeading={false}
-          onSaved={close}
+          onSaved={() => {
+            onSaved?.();
+            close();
+          }}
         />
       ) : null}
     </DashboardSheet>
