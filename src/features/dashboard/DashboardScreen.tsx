@@ -5,7 +5,7 @@ import { SpendingChart } from "@/components/dashboard/SpendingChart";
 import { colors } from "@/constants/colors";
 import type { DashboardSheetName, RoomSection } from "@/types/dashboard";
 import { router, Stack } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ScrollView,
   StyleSheet,
@@ -19,7 +19,7 @@ import { monthKey } from "./calculations";
 import { DashboardContributions } from "./components/DashboardContributions";
 import { DashboardEmptyState } from "./components/DashboardEmptyState";
 import { AppHeader } from "@/components/layout/AppHeader";
-import { BottomNavigation } from "@/components/layout/BottomNavigation";
+import { useNavigationStore } from "@/store/navigationStore";
 import { DashboardQuickActions } from "./components/DashboardQuickActions";
 import { DashboardRoomControls } from "./components/DashboardRoomControls";
 import { DashboardSheets } from "./components/DashboardSheets";
@@ -34,6 +34,15 @@ export function DashboardScreen() {
     useDashboardData();
   const [sheet, setSheet] = useState<DashboardSheetName | null>(null);
   const [memberId, setMemberId] = useState<string>();
+  useEffect(() => {
+    useNavigationStore
+      .getState()
+      .setDashboardActions({
+        onHome: () => setPeriod(monthKey()),
+        onSettle: () => setSheet("members"),
+      });
+    return () => useNavigationStore.getState().setDashboardActions(null);
+  }, [setPeriod]);
 
   function roomRoute(section: RoomSection) {
     setSheet(null);
@@ -142,11 +151,6 @@ export function DashboardScreen() {
         </View>
       </ScrollView>
 
-      <BottomNavigation
-        onHome={() => setPeriod(monthKey())}
-        onExpenses={() => roomRoute("expenses")}
-        onSettle={() => setSheet("members")}
-      />
       <DashboardSheets
         sheet={sheet}
         rooms={rooms}

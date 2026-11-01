@@ -12,7 +12,7 @@ export function DashboardEmptyState({
   onExploreSample: () => void;
 }) {
   return (
-    <SafeAreaView style={styles.root} edges={["left", "right", "bottom"]}>
+    <SafeAreaView style={styles.root} edges={["left", "right"]}>
       <View style={styles.empty}>
         <BrandMark size={55} />
         <BrandText weight="displaySemibold" style={styles.emptyTitle}>

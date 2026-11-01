@@ -3,6 +3,7 @@ import { activeBottomTab } from "@/lib/navigation";
 import { useDashboardStore } from "@/store/dashboardStore";
 import { useRoomStore } from "@/store/roomStore";
 import { useToastStore } from "@/store/toastStore";
+import { useNavigationStore } from "@/store/navigationStore";
 import { BottomNavigation } from "./BottomNavigation";
 
 export function AppNavigation() {
@@ -10,12 +11,10 @@ export function AppNavigation() {
   const params = useGlobalSearchParams<{ roomId?: string | string[] }>();
   const rooms = useRoomStore((state) => state.rooms);
   const selectedRoomId = useDashboardStore((state) => state.selectedRoomId);
-  if (
-    pathname === "/" ||
-    pathname === "/dashboard" ||
-    pathname.startsWith("/auth/")
-  )
-    return null;
+  const dashboardActions = useNavigationStore(
+    (state) => state.dashboardActions,
+  );
+  if (pathname === "/" || pathname.startsWith("/auth/")) return null;
 
   function openRoomSection(section: "expenses" | "settlement") {
     const routeRoomId = Array.isArray(params.roomId)
@@ -43,9 +42,17 @@ export function AppNavigation() {
   return (
     <BottomNavigation
       activeTab={activeBottomTab(pathname)}
-      onHome={() => router.navigate("/dashboard")}
+      onHome={() =>
+        pathname === "/dashboard" && dashboardActions
+          ? dashboardActions.onHome()
+          : router.navigate("/dashboard")
+      }
       onExpenses={() => openRoomSection("expenses")}
-      onSettle={() => openRoomSection("settlement")}
+      onSettle={() =>
+        pathname === "/dashboard" && dashboardActions && rooms.length > 0
+          ? dashboardActions.onSettle()
+          : openRoomSection("settlement")
+      }
     />
   );
 }
