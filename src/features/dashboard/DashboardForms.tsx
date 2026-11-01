@@ -1,21 +1,18 @@
-import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
 import { SignupField } from "@/components/auth/SignupField";
 import { BrandButton } from "@/components/brand/BrandButton";
 import { BrandText } from "@/components/brand/BrandText";
 import { Avatar } from "@/components/dashboard/DashboardUI";
 import { colors } from "@/constants/colors";
+import { monthLabel, shiftMonth } from "@/features/dashboard/calculations";
 import { parseCurrency } from "@/lib/currency";
 import { validationMessage } from "@/lib/validation";
-import { monthLabel, shiftMonth } from "@/features/dashboard/calculations";
 import { useDashboardStore } from "@/store/dashboardStore";
 import type { Room } from "@/types/room";
+import { useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
 
 export function ContributionForm({
-  room,
-  period,
-  initialMemberId,
-  onSaved,
+  room, period, initialMemberId, onSaved,
 }: {
   room: Room;
   period: string;

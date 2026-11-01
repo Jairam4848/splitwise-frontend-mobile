@@ -1,7 +1,7 @@
 import { splitAmount } from "@/lib/calculations";
 import type { Expense } from "@/types/expense";
 import type { Room } from "@/types/room";
-import type { Contribution, RoomPlan } from "@/features/dashboard/schemas";
+import type { Contribution, RoomPlan } from "@/schemas/dashboard";
 
 export function monthKey(date = new Date()): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;

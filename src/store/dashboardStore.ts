@@ -8,7 +8,7 @@ import {
   type Contribution,
   type RoomPlan,
   type ScheduledBill,
-} from "@/features/dashboard/schemas";
+} from "@/schemas/dashboard";
 import { useRoomStore } from "@/store/roomStore";
 
 type DashboardState = {
