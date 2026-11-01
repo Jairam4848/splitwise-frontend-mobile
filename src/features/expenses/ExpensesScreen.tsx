@@ -6,13 +6,11 @@ import { RoomNotFound } from "@/features/rooms/RoomScreen";
 import { useRoom } from "@/features/rooms/useRoom";
 import { formatCurrency } from "@/lib/currency";
 import { useExpenseStore } from "@/store/expenseStore";
-import { router, Stack } from "expo-router";
 import { useMemo, useState } from "react";
 import {
   FlatList,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   StyleSheet,
   View,
 } from "react-native";
@@ -33,29 +31,7 @@ export function ExpensesScreen() {
   );
   if (!room) return <RoomNotFound />;
   return (
-    <SafeAreaView style={styles.root}>
-      <Stack.Screen options={{ headerShown: false }} />
-      <View style={styles.header}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Back to room"
-          onPress={() =>
-            router.navigate({
-              pathname: "/rooms/[roomId]",
-              params: { roomId: room.id },
-            })
-          }
-          style={styles.back}
-        >
-          <View style={styles.backIcon}>
-            <BrandIcon name="chevron" size={17} />
-          </View>
-          <BrandText weight="medium" style={styles.backText}>
-            Back to room
-          </BrandText>
-        </Pressable>
-        <BrandIcon name="receipt" size={21} color="#49674A" />
-      </View>
+    <SafeAreaView style={styles.root} edges={["left", "right"]}>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={
@@ -142,21 +118,6 @@ export function ExpensesScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#F5F6F2" },
   flex: { flex: 1 },
-  header: {
-    width: "100%",
-    maxWidth: 720,
-    alignSelf: "center",
-    paddingHorizontal: 20,
-    paddingVertical: 8,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    borderBottomWidth: 1,
-    borderBottomColor: "#E2E7DD",
-  },
-  back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7 },
-  backIcon: { transform: [{ rotate: "180deg" }] },
-  backText: { fontSize: 12 },
   content: {
     width: "100%",
     maxWidth: 720,

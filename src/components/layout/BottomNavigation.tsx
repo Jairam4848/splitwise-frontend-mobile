@@ -1,21 +1,24 @@
-import { Pressable, View, StyleSheet } from "react-native";
-import { BrandText } from "@/components/brand/BrandText";
 import { BrandIcon, type BrandIconName } from "@/components/brand/BrandIcon";
-import { router } from "expo-router";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { BrandText } from "@/components/brand/BrandText";
 import { colors } from "@/constants/colors";
+import type { BottomTab } from "@/types/navigation";
+import { router } from "expo-router";
+import { Pressable, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-type DashboardNavigationProps = {
+type BottomNavigationProps = {
+  activeTab?: BottomTab;
   onHome: () => void;
   onExpenses: () => void;
   onSettle: () => void;
 };
 
-export function DashboardNavigation({
+export function BottomNavigation({
+  activeTab = "Home",
   onHome,
   onExpenses,
   onSettle,
-}: DashboardNavigationProps) {
+}: BottomNavigationProps) {
   const nav: {
     label: string;
     icon: BrandIconName;
@@ -25,15 +28,35 @@ export function DashboardNavigation({
     {
       label: "Home",
       icon: "home",
-      active: true,
+      active: activeTab === "Home",
       action: () => {
         onHome();
       },
     },
-    { label: "Rooms", icon: "users", action: () => router.push("/rooms") },
-    { label: "Expenses", icon: "receipt", action: onExpenses },
-    { label: "Settle", icon: "wallet", action: onSettle },
-    { label: "You", icon: "user", action: () => router.push("/profile") },
+    {
+      label: "Rooms",
+      icon: "users",
+      active: activeTab === "Rooms",
+      action: () => router.navigate("/rooms"),
+    },
+    {
+      label: "Expenses",
+      icon: "receipt",
+      active: activeTab === "Expenses",
+      action: onExpenses,
+    },
+    {
+      label: "Settle",
+      icon: "wallet",
+      active: activeTab === "Settle",
+      action: onSettle,
+    },
+    {
+      label: "You",
+      icon: "user",
+      active: activeTab === "You",
+      action: () => router.navigate("/profile"),
+    },
   ];
   return (
     <SafeAreaView edges={["bottom"]} style={styles.dockOuter}>

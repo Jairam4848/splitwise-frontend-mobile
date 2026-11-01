@@ -13,7 +13,7 @@ import { calculateBalances } from "@/lib/calculations";
 import { formatCurrency } from "@/lib/currency";
 import { useDashboardStore } from "@/store/dashboardStore";
 import { useExpenseStore } from "@/store/expenseStore";
-import { Link, router, Stack } from "expo-router";
+import { Link, router } from "expo-router";
 import { useMemo, useState } from "react";
 import { AddExpenseSheet } from "@/features/expenses/components/AddExpenseSheet";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
@@ -56,31 +56,7 @@ export function RoomScreen() {
     });
 
   return (
-    <SafeAreaView style={styles.root}>
-      <Stack.Screen options={{ headerShown: false }} />
-      <View style={styles.header}>
-        <Link href="/rooms" asChild>
-          <Pressable accessibilityRole="link" style={styles.back}>
-            <View style={styles.backIcon}>
-              <BrandIcon name="chevron" size={17} />
-            </View>
-            <BrandText weight="medium" style={styles.backLabel}>
-              Rooms
-            </BrandText>
-          </Pressable>
-        </Link>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Room settings"
-          onPress={() => route("settings")}
-          style={styles.settings}
-        >
-          <BrandText weight="medium" style={styles.settingsLabel}>
-            Manage room
-          </BrandText>
-          <BrandIcon name="chevron" size={14} color="#49674A" />
-        </Pressable>
-      </View>
+    <SafeAreaView style={styles.root} edges={["left", "right"]}>
       <ScrollView
         style={styles.scroll}
         showsVerticalScrollIndicator={false}
@@ -120,6 +96,17 @@ export function RoomScreen() {
           onSettle={() => route("settlement")}
         />
         <RoomTools roomId={room.id} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Room settings"
+          onPress={() => route("settings")}
+          style={styles.settings}
+        >
+          <BrandText weight="medium" style={styles.settingsLabel}>
+            Manage room
+          </BrandText>
+          <BrandIcon name="chevron" size={14} color="#49674A" />
+        </Pressable>
         <View>
           <SectionHeading
             title="Roommates"
@@ -261,27 +248,6 @@ export function RoomNotFound() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#F5F6F2" },
   scroll: { flex: 1 },
-  header: {
-    width: "100%",
-    maxWidth: 720,
-    alignSelf: "center",
-    paddingHorizontal: 20,
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: "#E5E8E0",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  back: {
-    minHeight: 44,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    paddingRight: 12,
-  },
-  backIcon: { transform: [{ rotate: "180deg" }] },
-  backLabel: { fontSize: 13 },
   settings: {
     minHeight: 44,
     flexDirection: "row",

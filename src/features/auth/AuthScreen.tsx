@@ -52,7 +52,7 @@ export function AuthScreen({ mode }: { mode: Mode }) {
   }
 
   return (
-    <Screen title={titles[mode]}>
+    <Screen title={titles[mode]} includeTopInset>
       <Text>
         Authentication is not connected yet. You can explore rooms locally
         without an account.

@@ -1,5 +1,7 @@
 import { BrandFontsContext } from "@/components/brand/BrandText";
 import { Toast } from "@/components/Toast";
+import { AppHeader } from "@/components/layout/AppHeader";
+import { AppNavigation } from "@/components/layout/AppNavigation";
 import { colors } from "@/constants/colors";
 import { SplashScreen } from "@/features/splash/SplashScreen";
 import { DMSans_400Regular } from "@expo-google-fonts/dm-sans/400Regular";
@@ -57,15 +59,17 @@ export default function RootLayout() {
         ) : (
           <Stack
             screenOptions={{
-              headerTitle: "Split Wise",
-              headerTintColor: colors.orange,
+              header: ({ route }) => (
+                <AppHeader
+                  roomId={
+                    (route.params as { roomId?: string } | undefined)?.roomId
+                  }
+                />
+              ),
               contentStyle: { backgroundColor: colors.paper },
             }}
           >
-            <Stack.Screen
-              name="dashboard"
-              options={{ headerShown: false, animation: "fade" }}
-            />
+            <Stack.Screen name="dashboard" options={{ animation: "fade" }} />
             <Stack.Screen
               name="index"
               options={{ headerShown: false, animation: "none" }}
@@ -79,6 +83,10 @@ export default function RootLayout() {
               }}
             />
             <Stack.Screen
+              name="auth/forgot-password"
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
               name="auth/login"
               options={{
                 headerShown: false,
@@ -88,6 +96,7 @@ export default function RootLayout() {
             />
           </Stack>
         )}
+        {splashComplete ? <AppNavigation /> : null}
         <Toast />
       </View>
     </BrandFontsContext.Provider>

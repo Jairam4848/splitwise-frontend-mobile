@@ -4,7 +4,7 @@ import { OverviewCard } from "@/components/dashboard/OverviewCard";
 import { SpendingChart } from "@/components/dashboard/SpendingChart";
 import { colors } from "@/constants/colors";
 import type { DashboardSheetName, RoomSection } from "@/types/dashboard";
-import { router } from "expo-router";
+import { router, Stack } from "expo-router";
 import { useState } from "react";
 import {
   ScrollView,
@@ -18,8 +18,8 @@ import { dashboardEnter } from "./animations";
 import { monthKey } from "./calculations";
 import { DashboardContributions } from "./components/DashboardContributions";
 import { DashboardEmptyState } from "./components/DashboardEmptyState";
-import { DashboardHeader } from "./components/DashboardHeader";
-import { DashboardNavigation } from "./components/DashboardNavigation";
+import { AppHeader } from "@/components/layout/AppHeader";
+import { BottomNavigation } from "@/components/layout/BottomNavigation";
 import { DashboardQuickActions } from "./components/DashboardQuickActions";
 import { DashboardRoomControls } from "./components/DashboardRoomControls";
 import { DashboardSheets } from "./components/DashboardSheets";
@@ -30,16 +30,8 @@ import { useDashboardData } from "./useDashboardData";
 export function DashboardScreen() {
   const { width } = useWindowDimensions();
   const wide = width >= 850;
-  const {
-    rooms,
-    room,
-    user,
-    sampleRoomId,
-    summary,
-    dueBills,
-    period,
-    setPeriod,
-  } = useDashboardData();
+  const { rooms, room, sampleRoomId, summary, dueBills, period, setPeriod } =
+    useDashboardData();
   const [sheet, setSheet] = useState<DashboardSheetName | null>(null);
   const [memberId, setMemberId] = useState<string>();
 
@@ -72,14 +64,18 @@ export function DashboardScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.root} edges={["top", "left", "right"]}>
-      <View style={styles.headerContainer}>
-        <DashboardHeader
-          user={user}
-          hasDueBills={dueBills.length > 0}
-          onBills={() => setSheet("bills")}
-        />
-      </View>
+    <SafeAreaView style={styles.root} edges={["left", "right"]}>
+      <Stack.Screen
+        options={{
+          header: () => (
+            <AppHeader
+              roomId={room.id}
+              hasDueBills={dueBills.length > 0}
+              onBills={() => setSheet("bills")}
+            />
+          ),
+        }}
+      />
       <ScrollView
         style={styles.scroll}
         showsVerticalScrollIndicator={false}
@@ -146,7 +142,7 @@ export function DashboardScreen() {
         </View>
       </ScrollView>
 
-      <DashboardNavigation
+      <BottomNavigation
         onHome={() => setPeriod(monthKey())}
         onExpenses={() => roomRoute("expenses")}
         onSettle={() => setSheet("members")}
@@ -170,13 +166,6 @@ export function DashboardScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.paper },
-  headerContainer: {
-    width: "100%",
-    maxWidth: 1080,
-    alignSelf: "center",
-    padding: 12,
-    backgroundColor: colors.paper,
-  },
   scroll: { flex: 1 },
   content: {
     width: "100%",

@@ -11,9 +11,17 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export function Screen({
   title,
   children,
-}: PropsWithChildren<{ title: string }>) {
+  includeTopInset = false,
+}: PropsWithChildren<{ title: string; includeTopInset?: boolean }>) {
   return (
-    <SafeAreaView style={styles.root} edges={["left", "right", "bottom"]}>
+    <SafeAreaView
+      style={styles.root}
+      edges={
+        includeTopInset
+          ? ["top", "left", "right", "bottom"]
+          : ["left", "right"]
+      }
+    >
       <KeyboardAvoidingView
         style={styles.root}
         behavior={Platform.OS === "ios" ? "padding" : undefined}

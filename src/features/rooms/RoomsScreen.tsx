@@ -1,51 +1,19 @@
 import { BrandButton } from "@/components/brand/BrandButton";
-import { BrandIcon } from "@/components/brand/BrandIcon";
-import { BrandMark } from "@/components/brand/BrandMark";
 import { BrandText } from "@/components/brand/BrandText";
-import { Avatar } from "@/components/dashboard/DashboardUI";
 import { colors } from "@/constants/colors";
-import { useAuthStore } from "@/store/authStore";
 import { useDashboardStore } from "@/store/dashboardStore";
 import { useRoomStore } from "@/store/roomStore";
-import { Link, router, Stack } from "expo-router";
-import { FlatList, Pressable, StyleSheet, View } from "react-native";
+import { router } from "expo-router";
+import { FlatList, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { RoomListCard } from "./components/RoomListCard";
 import { RoomsEmptyState } from "./components/RoomsEmptyState";
 
 export function RoomsScreen() {
   const rooms = useRoomStore((state) => state.rooms);
-  const user = useAuthStore((state) => state.user);
   const selectedRoomId = useDashboardStore((state) => state.selectedRoomId);
   return (
-    <SafeAreaView style={styles.root}>
-      <Stack.Screen options={{ headerShown: false }} />
-      <View style={styles.header}>
-        <Link href="/dashboard" asChild>
-          <Pressable
-            accessibilityRole="link"
-            accessibilityLabel="Back to dashboard"
-            style={styles.back}
-          >
-            <View style={styles.backArrow}>
-              <BrandIcon name="chevron" size={17} />
-            </View>
-            <BrandMark size={25} />
-            <BrandText weight="semibold" style={styles.brand}>
-              Split Wise
-            </BrandText>
-          </Pressable>
-        </Link>
-        <Link href="/profile" asChild>
-          <Pressable
-            accessibilityRole="link"
-            accessibilityLabel="Your profile"
-            style={styles.profile}
-          >
-            <Avatar name={user?.name ?? "Roomie"} size={36} />
-          </Pressable>
-        </Link>
-      </View>
+    <SafeAreaView style={styles.root} edges={["left", "right"]}>
       <FlatList
         style={styles.list}
         data={rooms}
@@ -98,25 +66,6 @@ function RoomSeparator() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.paper },
   list: { flex: 1 },
-  header: {
-    width: "100%",
-    maxWidth: 720,
-    alignSelf: "center",
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 9 },
-  backArrow: { transform: [{ rotate: "180deg" }] },
-  brand: { fontSize: 15, letterSpacing: -0.3 },
-  profile: {
-    minWidth: 44,
-    minHeight: 44,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   content: {
     width: "100%",
     maxWidth: 720,
@@ -137,12 +86,4 @@ const styles = StyleSheet.create({
   create: { marginTop: 9, gap: 24 },
   count: { fontSize: 9, letterSpacing: 1.2, color: colors.muted },
   separator: { height: 14 },
-  footer: {
-    textAlign: "center",
-    fontSize: 10,
-    lineHeight: 17,
-    color: colors.muted,
-    marginTop: 24,
-    paddingHorizontal: 12,
-  },
 });
