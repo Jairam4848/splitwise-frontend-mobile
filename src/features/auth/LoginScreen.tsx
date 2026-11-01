@@ -1,13 +1,15 @@
 import { AuthHeader } from "@/components/auth/AuthHeader";
 import { SharedLivingArt } from "@/components/auth/SharedLivingArt";
 import { SignupField } from "@/components/auth/SignupField";
+import { PasswordHint } from "@/components/auth/PasswordHint";
 import { BrandButton } from "@/components/brand/BrandButton";
 import { BrandIcon } from "@/components/brand/BrandIcon";
 import { BrandText } from "@/components/brand/BrandText";
 import { colors } from "@/constants/colors";
-import { loginSchema } from "@/lib/validation";
-import { Link } from "expo-router";
-import { useRef, useState, type ComponentRef } from "react";
+import { useAuthForm } from "@/features/auth/useAuthForm";
+import { useToastStore } from "@/store/toastStore";
+import { Link, router } from "expo-router";
+import { useRef, type ComponentRef } from "react";
 import {
   Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, useWindowDimensions, View,
 } from "react-native";
@@ -16,42 +18,27 @@ import Animated, {
 } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-type Field = "email" | "password";
 const entrance = (delay: number) =>
   FadeInDown.duration(480).delay(delay).reduceMotion(ReduceMotion.System);
 
 export function LoginScreen() {
   const { width } = useWindowDimensions();
   const compact = width < 370;
-  const [form, setForm] = useState({ email: "", password: "" });
-  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
-  const [previewNotice, setPreviewNotice] = useState(false);
+  const { form, errors, change, validate, reset } = useAuthForm("login");
   const emailRef = useRef<ComponentRef<typeof TextInput>>(null);
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
-  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-
-  function change(field: Field, value: string) {
-    setForm((current) => ({ ...current, [field]: value }));
-    setErrors((current) => ({ ...current, [field]: undefined }));
-    setPreviewNotice(false);
-  }
 
   function submit() {
-    const result = loginSchema.safeParse(form);
-    if (!result.success) {
-      const nextErrors: Partial<Record<Field, string>> = {};
-      for (const issue of result.error.issues) {
-        const field = issue.path[0] as Field;
-        if (!nextErrors[field]) nextErrors[field] = issue.message;
-      }
-      setErrors(nextErrors);
+    const nextErrors = validate();
+    if (nextErrors) {
       (nextErrors.email ? emailRef : passwordRef).current?.focus();
+      useToastStore.getState().show("Please check the highlighted fields.", "error");
       return;
     }
     Keyboard.dismiss();
-    setErrors({});
-    setForm((current) => ({ ...current, password: "" }));
-    setPreviewNotice(true);
+    reset();
+    useToastStore.getState().show("Welcome! Opening your dashboard.");
+    router.replace("/dashboard");
   }
 
   return (
@@ -67,7 +54,6 @@ export function LoginScreen() {
         }
       >
         <ScrollView
-          ref={scrollRef}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
@@ -163,6 +149,7 @@ export function LoginScreen() {
                 returnKeyType="go"
                 onSubmitEditing={submit}
               />
+              <PasswordHint password={form.password} />
               <Link href="/auth/forgot-password" asChild>
                 <BrandText weight="medium" style={styles.forgot}>
                   Forgot your password?
@@ -170,28 +157,6 @@ export function LoginScreen() {
               </Link>
             </View>
             <BrandButton title="Log in to my room" onPress={submit} />
-            {previewNotice ? (
-              <Animated.View
-                entering={FadeIn.duration(200).reduceMotion(
-                  ReduceMotion.System,
-                )}
-                style={styles.notice}
-                onLayout={() =>
-                  scrollRef.current?.scrollToEnd({ animated: false })
-                }
-              >
-                <BrandText accessibilityRole="alert" style={styles.noticeText}>
-                  Log-in is coming soon. You haven’t been signed in yet, but you
-                  can explore the app preview.
-                </BrandText>
-                <Link
-                  href={{ pathname: "/dashboard", params: { preview: "1" } }}
-                  style={styles.previewLink}
-                >
-                  Explore the preview →
-                </Link>
-              </Animated.View>
-            ) : null}
           </Animated.View>
 
           <Animated.View entering={entrance(290)} style={styles.footer}>
@@ -316,12 +281,4 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   footerNoteText: { fontSize: 8, color: "#A1937E", letterSpacing: 1.2 },
-  notice: {
-    padding: 15,
-    backgroundColor: colors.orangeLight,
-    borderRadius: 14,
-    gap: 10,
-  },
-  noticeText: { fontSize: 12, lineHeight: 19, color: "#794A34" },
-  previewLink: { fontSize: 13, color: colors.orangeInk, paddingVertical: 6 },
 });

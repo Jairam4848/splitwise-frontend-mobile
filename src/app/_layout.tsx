@@ -1,4 +1,5 @@
 import { BrandFontsContext } from "@/components/brand/BrandText";
+import { Toast } from "@/components/Toast";
 import { colors } from "@/constants/colors";
 import { SplashScreen } from "@/features/splash/SplashScreen";
 import { DMSans_400Regular } from "@expo-google-fonts/dm-sans/400Regular";
@@ -87,6 +88,7 @@ export default function RootLayout() {
             />
           </Stack>
         )}
+        <Toast />
       </View>
     </BrandFontsContext.Provider>
   );

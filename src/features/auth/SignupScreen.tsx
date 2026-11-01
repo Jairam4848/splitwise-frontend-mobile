@@ -1,26 +1,18 @@
 import { AuthHeader } from "@/components/auth/AuthHeader";
+import { PasswordHint } from "@/components/auth/PasswordHint";
 import { SharedLivingArt } from "@/components/auth/SharedLivingArt";
 import { SignupField } from "@/components/auth/SignupField";
 import { BrandButton } from "@/components/brand/BrandButton";
 import { BrandText } from "@/components/brand/BrandText";
 import { colors } from "@/constants/colors";
-import { signupSchema } from "@/lib/validation";
+import { useAuthForm } from "@/features/auth/useAuthForm";
 import { Link } from "expo-router";
 import { useRef, useState, type ComponentRef } from "react";
 import {
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  useWindowDimensions,
-  View,
+  Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, useWindowDimensions, View,
 } from "react-native";
 import Animated, {
-  FadeIn,
-  FadeInDown,
-  ReduceMotion,
+  FadeIn, FadeInDown, ReduceMotion,
 } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
@@ -32,8 +24,7 @@ const entrance = (delay: number) =>
 export function SignupScreen() {
   const { width } = useWindowDimensions();
   const compact = width < 370;
-  const [form, setForm] = useState({ name: "", email: "", password: "" });
-  const [errors, setErrors] = useState<Partial<Record<Fields, string>>>({});
+  const { form, errors, change: changeField, validate, reset } = useAuthForm("signup");
   const [previewNotice, setPreviewNotice] = useState(false);
   const nameRef = useRef<ComponentRef<typeof TextInput>>(null);
   const emailRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -41,20 +32,13 @@ export function SignupScreen() {
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   function change(field: Fields, value: string) {
-    setForm((current) => ({ ...current, [field]: value }));
-    setErrors((current) => ({ ...current, [field]: undefined }));
+    changeField(field, value);
     setPreviewNotice(false);
   }
 
   function submit() {
-    const result = signupSchema.safeParse(form);
-    if (!result.success) {
-      const nextErrors: Partial<Record<Fields, string>> = {};
-      for (const issue of result.error.issues) {
-        const field = issue.path[0] as Fields;
-        if (!nextErrors[field]) nextErrors[field] = issue.message;
-      }
-      setErrors(nextErrors);
+    const nextErrors = validate();
+    if (nextErrors) {
       const refs = { name: nameRef, email: emailRef, password: passwordRef };
       const first = (["name", "email", "password"] as const).find(
         (field) => nextErrors[field],
@@ -63,8 +47,7 @@ export function SignupScreen() {
       return;
     }
     Keyboard.dismiss();
-    setErrors({});
-    setForm((current) => ({ ...current, password: "" }));
+    reset();
     setPreviewNotice(true);
   }
 
@@ -140,11 +123,10 @@ export function SignupScreen() {
                 CREATE YOUR ACCOUNT
               </BrandText>
               <View style={styles.divider} />
-              {/* <BrandText style={styles.step}>01 / YOU</BrandText> */}
             </View>
             <SignupField
               ref={nameRef}
-              label="NAME"
+              label="Full NAME"
               icon="user"
               placeholder="Enter Your Name"
               value={form.name}
@@ -192,7 +174,7 @@ export function SignupScreen() {
                 returnKeyType="go"
                 onSubmitEditing={submit}
               />
-              {/* <PasswordHint password={form.password} /> */}
+              <PasswordHint password={form.password} />
             </View>
             <BrandButton title="Create my account" onPress={submit} />
             {previewNotice ? (
@@ -290,7 +272,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
     marginTop: -5,
   },
-  form: { gap: 18 },
+  form: { gap: 14 },
   formTitle: {
     flexDirection: "row",
     alignItems: "center",
@@ -300,7 +282,7 @@ const styles = StyleSheet.create({
   formTitleText: { fontSize: 9, letterSpacing: 1.6, color: "#625D54" },
   divider: { flex: 1, height: 1, backgroundColor: colors.line },
   step: { fontSize: 8, letterSpacing: 1, color: "#9B9182" },
-  passwordGroup: { gap: 9 },
+  passwordGroup: { gap: 9, marginBottom: 6 },
   footer: { flex: 1, justifyContent: "flex-end", paddingTop: 24, gap: 29 },
   loginRow: {
     flexDirection: "row",

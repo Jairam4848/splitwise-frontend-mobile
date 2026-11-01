@@ -1,17 +1,21 @@
-import { useState } from "react";
-import { router } from "expo-router";
-import {
-  ScrollView,
-  useWindowDimensions,
-  View,
-  StyleSheet,
-} from "react-native";
-import Animated from "react-native-reanimated";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { ActivityList } from "@/components/dashboard/ActivityList";
 import { SectionHeading } from "@/components/dashboard/DashboardUI";
 import { OverviewCard } from "@/components/dashboard/OverviewCard";
 import { SpendingChart } from "@/components/dashboard/SpendingChart";
+import { colors } from "@/constants/colors";
+import type { DashboardSheetName, RoomSection } from "@/types/dashboard";
+import { router } from "expo-router";
+import { useState } from "react";
+import {
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import Animated from "react-native-reanimated";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { dashboardEnter } from "./animations";
+import { monthKey } from "./calculations";
 import { DashboardContributions } from "./components/DashboardContributions";
 import { DashboardEmptyState } from "./components/DashboardEmptyState";
 import { DashboardHeader } from "./components/DashboardHeader";
@@ -20,12 +24,8 @@ import { DashboardQuickActions } from "./components/DashboardQuickActions";
 import { DashboardRoomControls } from "./components/DashboardRoomControls";
 import { DashboardSheets } from "./components/DashboardSheets";
 import { DashboardUpcomingBills } from "./components/DashboardUpcomingBills";
-import { dashboardEnter } from "./animations";
-import { monthKey } from "./calculations";
 import { loadSampleRoom } from "./sample";
-import type { DashboardSheetName, RoomSection } from "@/types/dashboard";
 import { useDashboardData } from "./useDashboardData";
-import { colors } from "@/constants/colors";
 
 export function DashboardScreen() {
   const { width } = useWindowDimensions();
@@ -172,8 +172,8 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     paddingHorizontal: 20,
     paddingTop: 18,
-    paddingBottom: 24,
-    gap: 23,
+    paddingBottom: 18,
+    gap: 18,
   },
   columns: { gap: 20 },
   wideColumns: { flexDirection: "row", alignItems: "flex-start", gap: 24 },

@@ -7,19 +7,22 @@ export const idSchema = z.string().trim().min(1);
 export const nameSchema = z
   .string()
   .trim()
+  .min(1, "Enter a name")
   .min(2, "Use at least 2 characters")
-  .max(80);
+  .max(80, "Use no more than 80 characters");
 export const emailSchema = z
   .string()
   .trim()
+  .min(1, "Enter your email address")
   .toLowerCase()
   .pipe(z.email("Enter a valid email address"));
 export const passwordSchema = z
   .string()
+  .min(1, "Enter your password")
   .min(8, "Use at least 8 characters")
-  .max(128);
+  .max(128, "Use no more than 128 characters")
+  .refine((value) => value.trim().length > 0, "Password cannot be only spaces");
 export const currencySchema = z.enum(CURRENCIES);
-// All stored amounts use integer minor units (for example, paise or cents).
 export const amountSchema = z.number().int().positive().max(MAX_AMOUNT_MINOR);
 export const userSchema = z.object({
   id: idSchema,

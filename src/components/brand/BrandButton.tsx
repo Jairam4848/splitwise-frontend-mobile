@@ -1,18 +1,13 @@
-import { Pressable, StyleSheet, View } from "react-native";
-import Animated, {
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
 import { BrandIcon } from "@/components/brand/BrandIcon";
 import { BrandText } from "@/components/brand/BrandText";
 import { colors } from "@/constants/colors";
+import { Pressable, StyleSheet, View } from "react-native";
+import Animated, {
+  useAnimatedStyle, useReducedMotion, useSharedValue, withTiming,
+} from "react-native-reanimated";
 
 export function BrandButton({
-  title,
-  onPress,
-  disabled = false,
+  title, onPress, disabled = false,
 }: {
   title: string;
   onPress: () => void;
@@ -53,10 +48,10 @@ export function BrandButton({
 const styles = StyleSheet.create({
   button: {
     backgroundColor: colors.orangeInk,
-    borderRadius: 18,
+    borderRadius: 12,
     paddingLeft: 23,
+    paddingVertical: 8,
     paddingRight: 12,
-    minHeight: 58,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -65,9 +60,8 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.8 },
   label: { color: colors.card, fontSize: 16 },
   arrow: {
-    height: 36,
-    width: 36,
-    borderRadius: 12,
+    padding: 7,
+    borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "#FFFFFF1F",

@@ -1,11 +1,11 @@
-import { Pressable, View, StyleSheet } from "react-native";
-import { BrandText } from "@/components/brand/BrandText";
 import { BrandIcon } from "@/components/brand/BrandIcon";
+import { BrandText } from "@/components/brand/BrandText";
+import { colors } from "@/constants/colors";
+import type { Room } from "@/types/room";
+import { Pressable, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { dashboardEnter } from "../animations";
-import type { Room } from "@/types/room";
 import { monthKey, monthLabel, shiftMonth } from "../calculations";
-import { colors } from "@/constants/colors";
 
 type DashboardRoomControlsProps = {
   room: Room;
@@ -110,17 +110,17 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 11,
-    padding: 13,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: 17,
+    borderRadius: 12,
   },
   roomIcon: {
-    width: 35,
-    height: 35,
+    padding: 7,
     backgroundColor: colors.orangeLight,
-    borderRadius: 11,
+    borderRadius: 7,
     alignItems: "center",
     justifyContent: "center",
   },
