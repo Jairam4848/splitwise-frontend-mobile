@@ -2,6 +2,36 @@
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
+## Room dashboard
+
+Open **Preview the room dashboard** from either auth screen, or visit `/dashboard`. The preview link loads a clearly marked six-person sample only when there are no rooms. Opening `/dashboard` directly with no rooms offers **Create your first room** and **Explore the sample dashboard**. Sample loading is idempotent and never replaces existing rooms or records.
+
+The dashboard supports room switching, previous/next month selection, contribution entry, planned next-month budgets, category and weekly spending charts, member contribution status, recent expenses/contributions, planned bills, and links to the existing room screens. It uses a bottom navigation dock and a two-column layout on wider displays. Animations respect reduced-motion settings.
+
+Room contributions are stored separately from person-to-person payments in `src/store/dashboardStore.ts`. The dashboard balance is **contributions collected minus recorded expenses** for the selected room and month. Pending contributions come from the recorded expense allocations, with each transaction's rounding remainder preserved. This collection view does not silently credit a direct purchase or a peer payment as money received by the room. Direct-purchase settlements remain available separately.
+
+The next-month figure is an estimate: **max(0, planned budget minus selected month's room balance) divided by current member count**, rounded up to a minor unit. Individual settlement adjustments are separate. Planned bills are estimates and do not count as spending until an actual expense is entered. Their sample entries are not automatically reconciled against actual expenses.
+
+The sample contains ₹52,960 in expenses and ₹54,000 in contributions, producing a ₹1,040 room balance. No account is created by opening the preview. Data remains in memory and resets on restart; backend services, persistence, approval workflows, and automated reminders are not connected.
+
+Screen: `src/features/dashboard/DashboardScreen.tsx`. Pure financial selectors: `src/features/dashboard/calculations.ts`. Zod schemas: `src/features/dashboard/schemas.ts`. Shared dashboard visuals: `src/components/dashboard/`.
+
+## Splash and sign-up
+
+Web development loads route modules synchronously so the splash-to-auth transition does not depend on a second route-bundle fetch. Production web builds keep async route splitting. This is configured by `expo-router`'s `asyncRoutes.web: "production"` option in `app.json`. After changing it, stop and restart Metro with `npx expo start --clear`, then fully reload the browser.
+
+Run `npx expo start` and open the app in Expo Go or a development build. The root layout plays the splash once on every fresh app launch or browser reload, including when the browser opens at `/auth/signup`. Once the splash finishes, `/` redirects to `/auth/signup`; direct links to other screens continue to their requested page. Navigating between screens during the same session does not replay the splash. The animation waits for fonts to load and for client mounting, keeping the server and initial browser render consistent.
+
+The new identity uses warm ivory, burnt orange, Outfit headings, and DM Sans body text. Fonts are bundled locally through the Google Fonts packages; only six selected weights are imported. The four-part mark represents individual rooms sharing one space.
+
+The splash runs for 4.5 seconds: an orange split-panel opening reveals the expense tiles, which gather toward the central mark. The wordmark appears letter by letter, followed by the tagline, then the screen fades into sign-up. Reanimated updates transforms and opacity without frame-by-frame React renders. Reduced-motion mode shows the finished composition and shortens the sequence to about 0.7 seconds. Timers and animations are cancelled when the screen unmounts. Timing lives in `src/components/splash/useSplashTimeline.ts`.
+
+Reusable visuals live in `src/components/brand`, `src/components/splash`, and `src/components/auth`. The screen implementations are `src/features/splash/SplashScreen.tsx` and `src/features/auth/SignupScreen.tsx`. Shared colors and font names live in `src/constants/colors.ts` and `src/constants/typography.ts`.
+
+Sign-up validates name, email, and password using the existing Zod schema, focuses the first invalid field, supports password visibility, and clears the password after valid submission. The matching login screen at `/auth/login` validates credentials, supports password visibility and keyboard navigation, and links to password reset. Login and sign-up reuse the brand header, inputs, illustration, and button; switching between them replaces the route to avoid stacking duplicate auth screens. Authentication is not connected yet; valid input displays a preview notice rather than creating a fake account or session. Login is implemented in `src/features/auth/LoginScreen.tsx`.
+
+The native launch background matches the animated splash. Native launch configuration changes require a new app build; Expo Go displays its own launch experience. Check the final animation, safe areas, and keyboard behavior on Android and iOS before release.
+
 ## Splitwise starter structure
 
 All application code lives in `src/`:
@@ -79,3 +109,5 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+#   s p l i t w i s e - f r o n t e n d - m o b i l e  
+ 
