@@ -10,6 +10,7 @@ import { createId } from "@/lib/id";
 import { validationMessage } from "@/lib/validation";
 import { useAuthStore } from "@/store/authStore";
 import { useRoomStore } from "@/store/roomStore";
+import { useDashboardStore } from "@/store/dashboardStore";
 import type { Currency } from "@/types/room";
 
 export function CreateRoomScreen() {
@@ -26,6 +27,7 @@ export function CreateRoomScreen() {
         { name, currency },
         { id: user?.id ?? createId("member"), name: ownerName },
       );
+      useDashboardStore.getState().selectRoom(room.id);
       router.replace({
         pathname: "/rooms/[roomId]",
         params: { roomId: room.id },

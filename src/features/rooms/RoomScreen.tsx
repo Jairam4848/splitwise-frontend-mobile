@@ -3,6 +3,7 @@ import { Text } from "react-native";
 import { EmptyState } from "@/components/EmptyState";
 import { Screen } from "@/components/Screen";
 import { useRoom } from "@/features/rooms/useRoom";
+import { useDashboardStore } from "@/store/dashboardStore";
 
 const sections = [
   "expenses",
@@ -39,6 +40,12 @@ export function RoomScreen() {
         </Link>
       ))}
       <Link href="/rooms">All rooms</Link>
+      <Link
+        href="/dashboard"
+        onPress={() => useDashboardStore.getState().selectRoom(room.id)}
+      >
+        Room dashboard
+      </Link>
     </Screen>
   );
 }

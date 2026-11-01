@@ -7,6 +7,7 @@ import { Screen } from "@/components/Screen";
 import { useAuthStore } from "@/store/authStore";
 import { useExpenseStore } from "@/store/expenseStore";
 import { useRoomStore } from "@/store/roomStore";
+import { useDashboardStore } from "@/store/dashboardStore";
 
 export function ProfileScreen() {
   const user = useAuthStore((state) => state.user);
@@ -23,6 +24,7 @@ export function ProfileScreen() {
             title="Sign out"
             onPress={() => {
               useExpenseStore.getState().reset();
+              useDashboardStore.getState().reset();
               useRoomStore.getState().reset();
               clearSession();
             }}
@@ -39,6 +41,7 @@ export function ProfileScreen() {
         </>
       )}
       <Link href="/rooms">Your rooms</Link>
+      <Link href="/dashboard">Room dashboard</Link>
     </Screen>
   );
 }

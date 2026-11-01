@@ -1,0 +1,16 @@
+export const colors = {
+  paper: "#F8F5EF",
+  card: "#FFFDFA",
+  ink: "#2C2A26",
+  muted: "#756F65",
+  line: "#E8E2D8",
+  orange: "#D8512D",
+  orangeInk: "#BA4526",
+  orangeLight: "#F9E7DC",
+  orangeSoft: "#EDAD8C",
+  sage: "#DDE5D5",
+  sageInk: "#4C6551",
+  lilac: "#E6E0EE",
+  lilacInk: "#76648D",
+  error: "#B33828",
+} as const;

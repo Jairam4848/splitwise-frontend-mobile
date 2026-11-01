@@ -1,5 +1,1 @@
-import { AuthScreen } from "@/features/auth/AuthScreen";
-
-export default function Login() {
-  return <AuthScreen mode="login" />;
-}
+export { LoginScreen as default } from "@/features/auth/LoginScreen";

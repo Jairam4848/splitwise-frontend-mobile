@@ -5,5 +5,10 @@ export const CATEGORIES = [
   "utilities",
   "shopping",
   "other",
+  "groceries",
+  "vegetables",
+  "poultry",
+  "emi",
+  "internet",
 ] as const;
 export type Category = (typeof CATEGORIES)[number];

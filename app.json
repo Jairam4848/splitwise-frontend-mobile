@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "splitwise-frontend",
+    "name": "RoomSplit Wise",
     "slug": "splitwise-frontend",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -24,13 +24,17 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "asyncRoutes": { "web": "production" }
+        }
+      ],
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#F8F5EF",
+          "dark": { "backgroundColor": "#F8F5EF" }
         }
       ]
     ],

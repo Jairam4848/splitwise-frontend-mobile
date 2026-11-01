@@ -37,6 +37,9 @@ const styles = StyleSheet.create({
   label: { color: "#253f38", fontSize: 14, fontWeight: "600" },
   input: {
     minHeight: 48,
+    outlineStyle: "solid",
+    outlineColor: "transparent",
+    outlineWidth: 0,
     borderWidth: 1,
     borderColor: "#b9cbc5",
     borderRadius: 10,

@@ -9,6 +9,7 @@ export function RoomsScreen() {
   const rooms = useRoomStore((state) => state.rooms);
   return (
     <Screen title="Your rooms">
+      <Link href="/dashboard">← Room dashboard</Link>
       <Text>
         Local preview: changes are kept in memory and reset when the app
         restarts.
