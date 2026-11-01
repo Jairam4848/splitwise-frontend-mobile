@@ -1,9 +1,7 @@
 import { AuthHeader } from "@/components/auth/AuthHeader";
-import { PasswordHint } from "@/components/auth/PasswordHint";
 import { SharedLivingArt } from "@/components/auth/SharedLivingArt";
 import { SignupField } from "@/components/auth/SignupField";
 import { BrandButton } from "@/components/brand/BrandButton";
-import { BrandIcon } from "@/components/brand/BrandIcon";
 import { BrandText } from "@/components/brand/BrandText";
 import { colors } from "@/constants/colors";
 import { signupSchema } from "@/lib/validation";
@@ -146,9 +144,9 @@ export function SignupScreen() {
             </View>
             <SignupField
               ref={nameRef}
-              label="YOUR NAME"
+              label="NAME"
               icon="user"
-              placeholder="What should we call you?"
+              placeholder="Enter Your Name"
               value={form.name}
               onChangeText={(value) => change("name", value)}
               error={errors.name}
@@ -163,7 +161,7 @@ export function SignupScreen() {
               ref={emailRef}
               label="EMAIL ADDRESS"
               icon="mail"
-              placeholder="you@somewhere.com"
+              placeholder="Enter Your Email Address"
               value={form.email}
               onChangeText={(value) => change("email", value)}
               error={errors.email}
@@ -179,9 +177,9 @@ export function SignupScreen() {
             <View style={styles.passwordGroup}>
               <SignupField
                 ref={passwordRef}
-                label="MAKE A PASSWORD"
+                label="PASSWORD"
                 icon="lock"
-                placeholder="Something only you know"
+                placeholder="Enter Your Password"
                 password
                 value={form.password}
                 onChangeText={(value) => change("password", value)}
@@ -194,7 +192,7 @@ export function SignupScreen() {
                 returnKeyType="go"
                 onSubmitEditing={submit}
               />
-              <PasswordHint password={form.password} />
+              {/* <PasswordHint password={form.password} /> */}
             </View>
             <BrandButton title="Create my account" onPress={submit} />
             {previewNotice ? (
@@ -253,12 +251,6 @@ export function SignupScreen() {
                 Preview the room dashboard →
               </BrandText>
             </Link>
-            <View style={styles.footerNote}>
-              <BrandIcon name="spark" size={12} color="#AA9B82" />
-              <BrandText style={styles.footerNoteText}>
-                GOOD THINGS ARE BETTER SHARED.
-              </BrandText>
-            </View>
           </Animated.View>
         </ScrollView>
       </KeyboardAvoidingView>

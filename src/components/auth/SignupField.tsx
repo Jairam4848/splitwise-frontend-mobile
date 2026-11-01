@@ -1,21 +1,13 @@
-import {
-  forwardRef,
-  useContext,
-  useId,
-  useState,
-  type ComponentRef,
-} from "react";
-import {
-  Pressable,
-  StyleSheet,
-  TextInput,
-  View,
-  type TextInputProps,
-} from "react-native";
 import { BrandIcon, type BrandIconName } from "@/components/brand/BrandIcon";
 import { BrandFontsContext, BrandText } from "@/components/brand/BrandText";
 import { colors } from "@/constants/colors";
 import { fontFamilies } from "@/constants/typography";
+import {
+  forwardRef, useContext, useId, useState, type ComponentRef,
+} from "react";
+import {
+  Pressable, StyleSheet, TextInput, View, type TextInputProps,
+} from "react-native";
 
 type Props = TextInputProps & {
   label: string;
@@ -105,12 +97,12 @@ const styles = StyleSheet.create({
   box: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    paddingHorizontal: 16,
-    minHeight: 55,
+    gap: 10,
+    paddingHorizontal: 12,
+    // minHeight: 46,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: 15,
+    borderRadius: 10,
     backgroundColor: colors.card,
   },
   focused: { borderColor: colors.orange, backgroundColor: "#FFFFFF" },
@@ -123,7 +115,7 @@ const styles = StyleSheet.create({
     outlineStyle: "solid",
     outlineColor: "transparent",
     outlineWidth: 0,
-    paddingVertical: 15,
+    paddingVertical: 14,
     fontSize: 15,
     color: colors.ink,
   },

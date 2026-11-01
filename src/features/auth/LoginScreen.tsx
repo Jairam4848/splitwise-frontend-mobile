@@ -1,21 +1,3 @@
-import { useRef, useState, type ComponentRef } from "react";
-import { Link } from "expo-router";
-import {
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  useWindowDimensions,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import Animated, {
-  FadeIn,
-  FadeInDown,
-  ReduceMotion,
-} from "react-native-reanimated";
 import { AuthHeader } from "@/components/auth/AuthHeader";
 import { SharedLivingArt } from "@/components/auth/SharedLivingArt";
 import { SignupField } from "@/components/auth/SignupField";
@@ -24,6 +6,15 @@ import { BrandIcon } from "@/components/brand/BrandIcon";
 import { BrandText } from "@/components/brand/BrandText";
 import { colors } from "@/constants/colors";
 import { loginSchema } from "@/lib/validation";
+import { Link } from "expo-router";
+import { useRef, useState, type ComponentRef } from "react";
+import {
+  Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, useWindowDimensions, View,
+} from "react-native";
+import Animated, {
+  FadeIn, FadeInDown, ReduceMotion,
+} from "react-native-reanimated";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 type Field = "email" | "password";
 const entrance = (delay: number) =>

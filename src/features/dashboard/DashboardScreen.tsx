@@ -1,14 +1,3 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, router, useLocalSearchParams } from "expo-router";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import Animated, { FadeInDown, ReduceMotion } from "react-native-reanimated";
 import { BrandButton } from "@/components/brand/BrandButton";
 import { BrandIcon, type BrandIconName } from "@/components/brand/BrandIcon";
 import { BrandMark } from "@/components/brand/BrandMark";
@@ -16,24 +5,17 @@ import { BrandText } from "@/components/brand/BrandText";
 import { ActivityList } from "@/components/dashboard/ActivityList";
 import { DashboardSheet } from "@/components/dashboard/DashboardSheet";
 import {
-  Avatar,
-  IconButton,
-  SectionHeading,
-  Surface,
+  Avatar, IconButton, SectionHeading, Surface,
 } from "@/components/dashboard/DashboardUI";
 import { MemberContributions } from "@/components/dashboard/MemberContributions";
 import { OverviewCard } from "@/components/dashboard/OverviewCard";
 import { SpendingChart } from "@/components/dashboard/SpendingChart";
 import { colors } from "@/constants/colors";
 import {
-  dashboardSummary,
-  monthKey,
-  monthLabel,
-  shiftMonth,
+  dashboardSummary, monthKey, monthLabel, shiftMonth,
 } from "@/features/dashboard/calculations";
 import {
-  BudgetForm,
-  ContributionForm,
+  BudgetForm, ContributionForm,
 } from "@/features/dashboard/DashboardForms";
 import { loadSampleRoom } from "@/features/dashboard/sample";
 import { formatCurrency } from "@/lib/currency";
@@ -41,6 +23,13 @@ import { useAuthStore } from "@/store/authStore";
 import { useDashboardStore } from "@/store/dashboardStore";
 import { useExpenseStore } from "@/store/expenseStore";
 import { useRoomStore } from "@/store/roomStore";
+import { Link, router, useLocalSearchParams } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
+import {
+  Pressable, ScrollView, StyleSheet, useWindowDimensions, View,
+} from "react-native";
+import Animated, { FadeInDown, ReduceMotion } from "react-native-reanimated";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 type Sheet =
   "rooms" | "record" | "members" | "plan" | "bills" | "activity" | null;
@@ -454,23 +443,8 @@ export function DashboardScreen() {
                 </BrandText>
               </Surface>
             </View>
-            <Surface style={styles.togetherCard}>
-              <View style={styles.togetherIcon}>
-                <BrandIcon name="spark" size={24} color={colors.sageInk} />
-              </View>
-              <BrandText weight="display" style={styles.togetherTitle}>
-                Good things,{`\n`}better shared.
-              </BrandText>
-              <BrandText style={styles.togetherCopy}>
-                The rent. The grocery runs. The peace of knowing where you
-                stand.
-              </BrandText>
-            </Surface>
           </View>
         </View>
-        <BrandText style={styles.localNote}>
-          Local preview · your changes reset when the app restarts.
-        </BrandText>
       </ScrollView>
 
       <SafeAreaView edges={["bottom"]} style={styles.dockOuter}>

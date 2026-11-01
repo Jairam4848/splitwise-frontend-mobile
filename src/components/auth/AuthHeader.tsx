@@ -1,7 +1,7 @@
-import { StyleSheet, View } from "react-native";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { BrandText } from "@/components/brand/BrandText";
 import { colors } from "@/constants/colors";
+import { StyleSheet, View } from "react-native";
 
 export function AuthHeader({ note }: { note: string }) {
   return (
@@ -10,7 +10,7 @@ export function AuthHeader({ note }: { note: string }) {
         <BrandMark size={35} />
         <View>
           <BrandText weight="displaySemibold" style={styles.name}>
-            RoomSplit
+            Split
           </BrandText>
           <BrandText weight="medium" style={styles.wise}>
             WISE
