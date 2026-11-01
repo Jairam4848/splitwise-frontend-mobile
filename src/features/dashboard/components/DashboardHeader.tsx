@@ -1,11 +1,11 @@
-import { Pressable, View, StyleSheet } from "react-native";
-import { BrandText } from "@/components/brand/BrandText";
 import { BrandMark } from "@/components/brand/BrandMark";
-import Animated from "react-native-reanimated";
-import { dashboardEnter } from "../animations";
-import { router } from "expo-router";
+import { BrandText } from "@/components/brand/BrandText";
 import { Avatar, IconButton } from "@/components/dashboard/DashboardUI";
 import { colors } from "@/constants/colors";
+import { router } from "expo-router";
+import { Pressable, StyleSheet, View } from "react-native";
+import Animated from "react-native-reanimated";
+import { dashboardEnter } from "../animations";
 
 type DashboardHeaderProps = {
   user: { name: string } | null;
@@ -21,7 +21,7 @@ export function DashboardHeader({
   return (
     <Animated.View entering={dashboardEnter(0)} style={styles.header}>
       <View style={styles.headerBrand}>
-        <BrandMark size={30} />
+        <BrandMark size={40} />
         <View>
           <BrandText weight="medium" style={styles.eyebrow}>
             YOUR SHARED SPACE
@@ -59,16 +59,15 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     flexDirection: "row",
-    gap: 10,
+    gap: 8,
     alignItems: "center",
   },
   eyebrow: {
     fontSize: 8,
     letterSpacing: 1.8,
     color: colors.muted,
-    marginBottom: 5,
   },
-  greeting: { fontSize: 25, letterSpacing: -0.7 },
+  greeting: { fontSize: 20, letterSpacing: -0.5 },
   headerActions: { flexDirection: "row", gap: 9, alignItems: "center" },
   profileButton: {
     width: 44,
@@ -82,7 +81,7 @@ const styles = StyleSheet.create({
     borderRadius: 3,
     backgroundColor: colors.orange,
     position: "absolute",
-    top: 9,
-    right: 10,
+    top: 6,
+    right: 6,
   },
 });

@@ -1,8 +1,8 @@
-import type { PropsWithChildren } from "react";
-import { Pressable, StyleSheet, View, type ViewProps } from "react-native";
 import { BrandIcon, type BrandIconName } from "@/components/brand/BrandIcon";
 import { BrandText } from "@/components/brand/BrandText";
 import { colors } from "@/constants/colors";
+import type { PropsWithChildren } from "react";
+import { Pressable, StyleSheet, View, type ViewProps } from "react-native";
 
 export function Surface({ style, ...props }: ViewProps) {
   return <View {...props} style={[styles.surface, style]} />;
@@ -134,11 +134,10 @@ const styles = StyleSheet.create({
   },
   textLink: { fontSize: 11, color: colors.orangeInk },
   iconButton: {
-    width: 44,
-    height: 44,
+    padding: 9,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: 15,
+    borderRadius: 9,
     backgroundColor: colors.card,
     alignItems: "center",
     justifyContent: "center",

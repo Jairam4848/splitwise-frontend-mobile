@@ -73,15 +73,18 @@ export function DashboardScreen() {
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "left", "right"]}>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.content}
-      >
+      <View style={styles.headerContainer}>
         <DashboardHeader
           user={user}
           hasDueBills={dueBills.length > 0}
           onBills={() => setSheet("bills")}
         />
+      </View>
+      <ScrollView
+        style={styles.scroll}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.content}
+      >
         <DashboardRoomControls
           room={room}
           period={period}
@@ -166,13 +169,20 @@ export function DashboardScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.paper },
+  headerContainer: {
+    width: "100%",
+    maxWidth: 1080,
+    alignSelf: "center",
+    padding: 12,
+    backgroundColor: colors.paper,
+  },
+  scroll: { flex: 1 },
   content: {
     width: "100%",
     maxWidth: 1080,
     alignSelf: "center",
-    paddingHorizontal: 20,
-    paddingTop: 18,
-    paddingBottom: 18,
+    paddingHorizontal: 16,
+    paddingBottom: 14,
     gap: 18,
   },
   columns: { gap: 20 },
