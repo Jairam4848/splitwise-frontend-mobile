@@ -48,11 +48,7 @@ export function AppNavigation() {
           : router.navigate("/dashboard")
       }
       onExpenses={() => openRoomSection("expenses")}
-      onSettle={() =>
-        pathname === "/dashboard" && dashboardActions && rooms.length > 0
-          ? dashboardActions.onSettle()
-          : openRoomSection("settlement")
-      }
+      onSettle={() => openRoomSection("settlement")}
     />
   );
 }

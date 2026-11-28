@@ -35,12 +35,9 @@ export function DashboardScreen() {
   const [sheet, setSheet] = useState<DashboardSheetName | null>(null);
   const [memberId, setMemberId] = useState<string>();
   useEffect(() => {
-    useNavigationStore
-      .getState()
-      .setDashboardActions({
-        onHome: () => setPeriod(monthKey()),
-        onSettle: () => setSheet("members"),
-      });
+    useNavigationStore.getState().setDashboardActions({
+      onHome: () => setPeriod(monthKey()),
+    });
     return () => useNavigationStore.getState().setDashboardActions(null);
   }, [setPeriod]);
 
