@@ -21,7 +21,7 @@ export function OverviewCard({
 }) {
   const money = (value: number) => formatCurrency(value, currency);
   return (
-    <View style={{ gap: 12 }}>
+    <View style={{ gap: 9 }}>
       <View style={styles.hero}>
         <Svg
           width="100%"
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   hero: {
     backgroundColor: colors.orangeInk,
     borderRadius: 25,
-    padding: 21,
+    padding: 16,
     overflow: "hidden",
   },
   heroTop: {
@@ -202,20 +202,20 @@ const styles = StyleSheet.create({
     color: colors.card,
     fontSize: 40,
     letterSpacing: -1.2,
-    marginTop: 12,
-    marginBottom: 17,
+    marginTop: 8,
+    marginBottom: 11,
   },
-  heroRule: { height: 1, backgroundColor: "#FFFFFF25", marginBottom: 17 },
-  heroBottom: { flexDirection: "row", gap: 18 },
-  heroStat: { flex: 1, gap: 8 },
+  heroRule: { height: 1, backgroundColor: "#FFFFFF25", marginBottom: 11 },
+  heroBottom: { flexDirection: "row", gap: 12 },
+  heroStat: { flex: 1, gap: 5 },
   labelRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   statLabel: { color: "#FFE3D5", fontSize: 11 },
   statAmount: { fontSize: 22, color: colors.card, letterSpacing: -0.4 },
   statRule: { width: 1, backgroundColor: "#FFFFFF25" },
-  heroNote: { color: "#F4C8B4", fontSize: 8, lineHeight: 13, marginTop: 16 },
-  statsRow: { flexDirection: "row", gap: 10 },
+  heroNote: { color: "#F4C8B4", fontSize: 8, lineHeight: 13, marginTop: 10 },
+  statsRow: { flexDirection: "row", gap: 8 },
   half: { flex: 1 },
-  smallCard: { padding: 14, gap: 11, flexGrow: 1 },
+  smallCard: { padding: 11, gap: 7, flexGrow: 1 },
   smallTop: {
     flexDirection: "row",
     gap: 5,

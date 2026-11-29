@@ -105,13 +105,13 @@ export function DashboardRoomControls({
 }
 
 const styles = StyleSheet.create({
-  roomControls: { gap: 18 },
+  roomControls: { gap: 12 },
   roomSelector: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 11,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    gap: 9,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
     backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.line,
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   periodTitle: { fontSize: 23, letterSpacing: -0.6 },
-  periodSubtitle: { fontSize: 10, color: colors.muted, marginTop: 5 },
+  periodSubtitle: { fontSize: 10, color: colors.muted, marginTop: 3 },
   periodActions: { flexDirection: "row", alignItems: "center", gap: 2 },
   monthArrow: {
     width: 33,

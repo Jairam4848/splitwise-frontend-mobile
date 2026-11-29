@@ -74,9 +74,9 @@ const styles = StyleSheet.create({
   quickAction: {
     flex: 1,
     alignItems: "center",
-    gap: 9,
+    gap: 6,
     paddingVertical: 3,
-    minHeight: 70,
+    minHeight: 64,
   },
   quickIcon: {
     width: 47,
