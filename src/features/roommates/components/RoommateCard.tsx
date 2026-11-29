@@ -23,7 +23,7 @@ export function RoommateCard({
   return (
     <View style={styles.card}>
       <View style={styles.heading}>
-        <Avatar name={member.name} index={index} size={45} />
+        <Avatar name={member.name} index={index} size={40} />
         <View style={styles.copy}>
           <BrandText weight="semibold" style={styles.name}>
             {member.name}
@@ -91,13 +91,13 @@ export function RoommateCard({
 
 const styles = StyleSheet.create({
   card: {
-    padding: 17,
+    padding: 13,
     borderWidth: 1,
     borderColor: "#E9E2ED",
-    borderRadius: 22,
+    borderRadius: 18,
     backgroundColor: "#FFFDFA",
-    marginBottom: 12,
-    gap: 16,
+    marginBottom: 10,
+    gap: 10,
   },
   heading: {
     flexDirection: "row",
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: 10,
   },
-  copy: { flex: 1, minWidth: 90, gap: 5 },
+  copy: { flex: 1, minWidth: 90, gap: 3 },
   name: { fontSize: 14, lineHeight: 20 },
   subtitle: { fontSize: 10, color: "#93879A" },
   badge: {
@@ -120,14 +120,14 @@ const styles = StyleSheet.create({
   amounts: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 12,
-    paddingTop: 13,
+    gap: 10,
+    paddingTop: 9,
     borderTopWidth: 1,
     borderTopColor: "#EEE7E0",
   },
   label: { fontSize: 10, lineHeight: 16, color: "#8C8192" },
   amount: { fontSize: 16 },
-  right: { flex: 1, minWidth: 100, alignItems: "flex-end", gap: 5 },
+  right: { flex: 1, minWidth: 100, alignItems: "flex-end", gap: 3 },
   credit: { color: "#4C6551" },
   action: {
     minHeight: 44,
