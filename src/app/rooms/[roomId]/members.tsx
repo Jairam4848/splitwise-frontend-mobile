@@ -1,1 +1,1 @@
-export { MembersScreen as default } from "@/features/members/MembersScreen";
+export { RoommatesScreen as default } from "@/features/roommates/RoommatesScreen";

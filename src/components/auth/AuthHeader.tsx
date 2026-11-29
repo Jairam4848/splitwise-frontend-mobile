@@ -17,12 +17,6 @@ export function AuthHeader({ note }: { note: string }) {
           </BrandText>
         </View>
       </View>
-      <View style={styles.pill}>
-        <View style={styles.dot} />
-        <BrandText weight="medium" style={styles.note}>
-          {note}
-        </BrandText>
-      </View>
     </View>
   );
 }
