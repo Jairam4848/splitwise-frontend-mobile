@@ -9,7 +9,7 @@ export function ProfileIdentityCard({ user }: { user: User | null }) {
     <View style={styles.card}>
       <View style={styles.top}>
         <View style={styles.avatar}>
-          <Avatar name={user?.name ?? "Roomie"} size={64} />
+          <Avatar name={user?.name ?? "Roomie"} size={56} />
         </View>
         <View style={styles.copy}>
           <BrandText weight="displaySemibold" style={styles.name}>
@@ -46,12 +46,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#DFD2E9",
     borderRadius: 24,
-    padding: 17,
-    gap: 16,
+    padding: 13,
+    gap: 11,
   },
-  top: { flexDirection: "row", alignItems: "center", gap: 13 },
+  top: { flexDirection: "row", alignItems: "center", gap: 10 },
   avatar: { padding: 4, backgroundColor: "#FFFDFA", borderRadius: 38 },
-  copy: { flex: 1, minWidth: 0, gap: 6 },
+  copy: { flex: 1, minWidth: 0, gap: 4 },
   name: { fontSize: 22, lineHeight: 28, letterSpacing: -0.5, color: "#584667" },
   email: { fontSize: 11, lineHeight: 18, color: "#877293" },
   badge: {
@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    paddingVertical: 5,
+    paddingVertical: 4,
     paddingHorizontal: 8,
     borderRadius: 8,
     backgroundColor: "#FFFDFA99",
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
   bottom: {
     borderTopWidth: 1,
     borderTopColor: "#DCD0E5",
-    paddingTop: 12,
+    paddingTop: 9,
     flexDirection: "row",
     alignItems: "center",
     gap: 7,

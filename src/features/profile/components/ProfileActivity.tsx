@@ -39,17 +39,17 @@ export function ProfileActivity({
 }
 
 const styles = StyleSheet.create({
-  section: { gap: 10 },
+  section: { gap: 7 },
   heading: { fontSize: 14 },
   stats: {
     flexDirection: "row",
-    paddingVertical: 16,
+    paddingVertical: 11,
     backgroundColor: "#FFFDFA",
     borderWidth: 1,
     borderColor: "#E9E0ED",
     borderRadius: 18,
   },
-  stat: { flex: 1, alignItems: "center", gap: 5 },
+  stat: { flex: 1, alignItems: "center", gap: 3 },
   divider: { borderLeftWidth: 1, borderLeftColor: "#EEE6F1" },
   number: { fontSize: 24, color: "#76648D" },
   label: { fontSize: 10, color: "#97879F" },

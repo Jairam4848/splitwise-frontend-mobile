@@ -43,9 +43,9 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 11,
-    paddingVertical: 13,
-    minHeight: 65,
+    gap: 9,
+    paddingVertical: 9,
+    minHeight: 56,
   },
   border: { borderBottomWidth: 1, borderBottomColor: "#F0E9F2" },
   icon: {
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  copy: { flex: 1, gap: 4 },
+  copy: { flex: 1, gap: 3 },
   title: { fontSize: 13 },
   description: { fontSize: 10, lineHeight: 16, color: "#97879F" },
 });
