@@ -15,6 +15,9 @@ import type { Room } from "@/types/room";
 import { RecordSettlementSheet } from "./components/RecordSettlementSheet";
 import { RoomBalances } from "./components/RoomBalances";
 import { SettlementSuggestion } from "./components/SettlementSuggestion";
+import { PendingReimbursements } from "@/features/reimbursements/PendingReimbursements";
+import { ExpenseDetailsSheet } from "@/features/expenses/components/ExpenseDetailsSheet";
+import type { Expense } from "@/types/expense";
 
 export function SettlementScreen() {
   const room = useRoom();
@@ -25,6 +28,7 @@ function RoomSettlement({ room }: { room: Room }) {
   const expenses = useExpenseStore((state) => state.expenses);
   const payments = useExpenseStore((state) => state.payments);
   const [selected, setSelected] = useState<Settlement | null>(null);
+  const [selectedExpense, setSelectedExpense] = useState<Expense | null>(null);
   const data = useMemo(() => {
     const roomExpenses = expenses.filter((item) => item.roomId === room.id);
     const roomPayments = payments.filter((item) => item.roomId === room.id);
@@ -42,7 +46,7 @@ function RoomSettlement({ room }: { room: Room }) {
       ),
       settledCount: Object.values(balances).filter((amount) => amount === 0)
         .length,
-      expenseCount: roomExpenses.length,
+      expenseCount: roomExpenses.filter((item) => !item.fundingSource).length,
       payments: [...roomPayments].sort((a, b) =>
         b.createdAt.localeCompare(a.createdAt),
       ),
@@ -126,6 +130,7 @@ function RoomSettlement({ room }: { room: Room }) {
                 transfer after it’s completed.
               </BrandText>
             </View>
+            <PendingReimbursements room={room} onSelect={setSelectedExpense} />
           </View>
         }
         renderItem={({ item }) => (
@@ -213,8 +218,9 @@ function RoomSettlement({ room }: { room: Room }) {
               )}
             </View>
             <BrandText style={styles.note}>
-              These balances track shared purchases and direct repayments. Room
-              contributions are shown separately on the dashboard.
+              Suggested transfers cover legacy direct purchases. Room-fund
+              purchases and personal advances are tracked in the room ledger;
+              reimburse personal advances from the original bill above.
             </BrandText>
           </View>
         }
@@ -224,6 +230,13 @@ function RoomSettlement({ room }: { room: Room }) {
           room={room}
           settlement={selected}
           onClose={() => setSelected(null)}
+        />
+      ) : null}
+      {selectedExpense ? (
+        <ExpenseDetailsSheet
+          expense={selectedExpense}
+          room={room}
+          onClose={() => setSelectedExpense(null)}
         />
       ) : null}
     </SafeAreaView>

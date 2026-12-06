@@ -46,6 +46,11 @@ export function ExpenseHistoryItem({
           Paid by {payer} · {categoryLabels[expense.category]}
         </BrandText>
         <BrandText style={styles.date}>
+          {expense.fundingSource === "member"
+            ? "Paid personally · "
+            : expense.fundingSource === "room-fund"
+              ? "Room fund · "
+              : ""}
           {new Date(expense.createdAt).toLocaleDateString("en-IN", {
             day: "numeric",
             month: "short",

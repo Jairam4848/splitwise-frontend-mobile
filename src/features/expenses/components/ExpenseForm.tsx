@@ -87,7 +87,42 @@ export function ExpenseForm({
       </View>
       <View style={styles.section}>
         <BrandText weight="semibold" style={styles.sectionTitle}>
-          Paid by
+          Money used
+        </BrandText>
+        <View style={styles.categories}>
+          {(
+            [
+              { value: "room-fund", label: "Collected room money" },
+              { value: "member", label: "Paid personally" },
+            ] as const
+          ).map((source) => (
+            <Pressable
+              key={source.value}
+              accessibilityRole="radio"
+              accessibilityState={{
+                selected: form.fundingSource === source.value,
+              }}
+              onPress={() => change("fundingSource", source.value)}
+              style={[
+                styles.category,
+                form.fundingSource === source.value && styles.selected,
+              ]}
+            >
+              <BrandText style={styles.categoryText}>{source.label}</BrandText>
+            </Pressable>
+          ))}
+        </View>
+        <BrandText style={styles.hint}>
+          {form.fundingSource === "member"
+            ? "The room owes this person the full bill until the maintainer records a reimbursement. Their monthly contribution stays separate."
+            : "Use this when the bill was paid from collected room money. If someone used their own money, choose Paid personally."}
+        </BrandText>
+      </View>
+      <View style={styles.section}>
+        <BrandText weight="semibold" style={styles.sectionTitle}>
+          {form.fundingSource === "member"
+            ? "Paid personally by"
+            : "Handled by"}
         </BrandText>
         <ScrollView
           horizontal

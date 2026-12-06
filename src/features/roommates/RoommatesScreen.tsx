@@ -32,6 +32,7 @@ function Roommates({ room }: { room: Room }) {
     { kind: "add" } | { kind: "contribution" | "edit"; memberId: string } | null
   >(null);
   const expenses = useExpenseStore((state) => state.expenses);
+  const reimbursements = useExpenseStore((state) => state.reimbursements);
   const contributions = useDashboardStore((state) => state.contributions);
   const budgets = useDashboardStore((state) => state.monthlyBudgets);
   const userId = useAuthStore((state) => state.user?.id);
@@ -44,8 +45,9 @@ function Roommates({ room }: { room: Room }) {
         period,
         undefined,
         budgets,
+        reimbursements,
       ),
-    [room, expenses, contributions, period, budgets],
+    [room, expenses, contributions, period, budgets, reimbursements],
   );
   const members = useMemo(
     () =>

@@ -1,4 +1,6 @@
 import { splitAmount } from "@/lib/calculations";
+import { roomFundPosition } from "@/lib/roomFund";
+import type { Reimbursement } from "@/types/reimbursement";
 import type { Expense } from "@/types/expense";
 import type { Room } from "@/types/room";
 import type {
@@ -51,6 +53,7 @@ export function dashboardSummary(
   period: string,
   plan?: RoomPlan,
   budgets: readonly MonthlyBudget[] = [],
+  allReimbursements: readonly Reimbursement[] = [],
 ) {
   const openingBalance =
     allContributions
@@ -132,6 +135,19 @@ export function dashboardSummary(
       Math.min(4, Math.floor((new Date(expense.createdAt).getDate() - 1) / 7))
     ] += expense.amount;
   const balance = openingBalance + collected - spent;
+  const position = roomFundPosition(
+    allExpenses.filter(
+      (item) =>
+        item.roomId === room.id && monthKey(new Date(item.createdAt)) <= period,
+    ),
+    allContributions
+      .filter((item) => item.roomId === room.id && item.period <= period)
+      .reduce((sum, item) => sum + item.amount, 0),
+    allReimbursements.filter(
+      (item) =>
+        item.roomId === room.id && monthKey(new Date(item.createdAt)) <= period,
+    ),
+  );
   const nextBudget = budgets.find(
     (item) => item.roomId === room.id && item.period === shiftMonth(period, 1),
   );
@@ -146,6 +162,7 @@ export function dashboardSummary(
     spent,
     collected,
     balance,
+    ...position,
     openingBalance,
     monthlyBudget: budget?.amount ?? null,
     collectionTarget,

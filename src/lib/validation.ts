@@ -55,6 +55,7 @@ export const roomSchema = createRoomSchema.extend({
 });
 export const createExpenseSchema = z.object({
   roomId: idSchema,
+  fundingSource: z.enum(["room-fund", "member"]).optional(),
   description: z.string().trim().min(1, "Enter a description").max(200),
   amount: amountSchema,
   paidBy: idSchema,

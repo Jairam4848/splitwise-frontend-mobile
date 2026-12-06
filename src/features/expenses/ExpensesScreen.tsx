@@ -15,6 +15,7 @@ import { ExpenseDetailsSheet } from "./components/ExpenseDetailsSheet";
 import { ExpenseHistoryItem } from "./components/ExpenseHistoryItem";
 import { ExpenseOverview } from "./components/ExpenseOverview";
 import { expenseHistory } from "./history";
+import { PendingReimbursements } from "@/features/reimbursements/PendingReimbursements";
 
 export function ExpensesScreen() {
   const room = useRoom();
@@ -51,20 +52,23 @@ function RoomExpenses({ room }: { room: Room }) {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
         ListHeaderComponent={
-          <ExpenseOverview
-            room={room}
-            period={period}
-            category={category}
-            query={query}
-            total={history.total}
-            count={history.count}
-            topCategory={history.topCategory}
-            visibleCount={history.expenses.length}
-            onPeriod={setPeriod}
-            onCategory={setCategory}
-            onQuery={setQuery}
-            onAdd={addExpense}
-          />
+          <View>
+            <PendingReimbursements room={room} onSelect={setSelected} />
+            <ExpenseOverview
+              room={room}
+              period={period}
+              category={category}
+              query={query}
+              total={history.total}
+              count={history.count}
+              topCategory={history.topCategory}
+              visibleCount={history.expenses.length}
+              onPeriod={setPeriod}
+              onCategory={setCategory}
+              onQuery={setQuery}
+              onAdd={addExpense}
+            />
+          </View>
         }
         renderItem={({ item }) => (
           <ExpenseHistoryItem

@@ -119,6 +119,7 @@ function MonthlyBudgetEditor({
   const budgets = useDashboardStore((state) => state.monthlyBudgets);
   const contributions = useDashboardStore((state) => state.contributions);
   const expenses = useExpenseStore((state) => state.expenses);
+  const reimbursements = useExpenseStore((state) => state.reimbursements);
   const budget = budgets.find(
     (item) => item.roomId === room.id && item.period === period,
   );
@@ -133,6 +134,7 @@ function MonthlyBudgetEditor({
     period,
     undefined,
     budgets,
+    reimbursements,
   );
   const money = (value: number) => formatCurrency(value, room.currency);
   return (
@@ -156,6 +158,12 @@ function MonthlyBudgetEditor({
         {room.members.length} roommates.
       </BrandText>
       <View style={styles.totals}>
+        <BrandText style={styles.line}>
+          Room cash: {money(summary.cashBalance)}
+        </BrandText>
+        <BrandText style={styles.line}>
+          Owed to members: {money(summary.reimbursementDue)}
+        </BrandText>
         <BrandText style={styles.line}>
           Opening balance: {money(summary.openingBalance)}
         </BrandText>
@@ -193,14 +201,12 @@ function MonthlyBudgetEditor({
           title={budget ? "Update monthly budget" : "Set monthly budget"}
           onPress={() => {
             try {
-              useDashboardStore
-                .getState()
-                .setMonthlyBudget({
-                  roomId: room.id,
-                  period,
-                  amount: parseCurrency(amount),
-                  memberIds: room.members.map((member) => member.id),
-                });
+              useDashboardStore.getState().setMonthlyBudget({
+                roomId: room.id,
+                period,
+                amount: parseCurrency(amount),
+                memberIds: room.members.map((member) => member.id),
+              });
               setError(undefined);
               useToastStore
                 .getState()

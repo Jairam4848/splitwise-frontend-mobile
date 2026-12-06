@@ -11,6 +11,7 @@ export function useDashboardData() {
   const { preview } = useLocalSearchParams<{ preview?: string }>();
   const rooms = useRoomStore((state) => state.rooms);
   const expenses = useExpenseStore((state) => state.expenses);
+  const reimbursements = useExpenseStore((state) => state.reimbursements);
   const user = useAuthStore((state) => state.user);
   const selectedRoomId = useDashboardStore((state) => state.selectedRoomId);
   const sampleRoomId = useDashboardStore((state) => state.sampleRoomId);
@@ -32,9 +33,18 @@ export function useDashboardData() {
               (plan) => plan.roomId === room.id && plan.period === period,
             ),
             monthlyBudgets,
+            reimbursements,
           )
         : null,
-    [room, expenses, contributions, period, plans, monthlyBudgets],
+    [
+      room,
+      expenses,
+      contributions,
+      period,
+      plans,
+      monthlyBudgets,
+      reimbursements,
+    ],
   );
   const dueBills = useMemo(
     () =>

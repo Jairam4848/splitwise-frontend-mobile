@@ -9,6 +9,7 @@ import type { Room } from "@/types/room";
 export function useExpenseForm(room: Room) {
   const [form, setForm] = useState<ExpenseFormValues>({
     roomId: room.id,
+    fundingSource: "room-fund",
     description: "",
     amount: "",
     paidBy: room.members[0]?.id ?? "",

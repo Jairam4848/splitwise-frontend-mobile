@@ -39,6 +39,7 @@ export function calculateBalances(
     balances[id] += amount;
   };
   for (const expense of expenses) {
+    if (expense.fundingSource) continue;
     adjust(expense.paidBy, expense.amount);
     for (const [id, share] of Object.entries(
       splitAmount(expense.amount, expense.splitBetween),

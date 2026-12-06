@@ -7,6 +7,7 @@ import { splitAmount } from "@/lib/calculations";
 import { formatCurrency } from "@/lib/currency";
 import type { Expense } from "@/types/expense";
 import type { Room } from "@/types/room";
+import { ExpenseReimbursement } from "@/features/reimbursements/ExpenseReimbursement";
 
 export function ExpenseDetailsSheet({
   expense,
@@ -40,6 +41,7 @@ export function ExpenseDetailsSheet({
           "Roommate"}
       </BrandText>
       <BrandText weight="semibold">Split breakdown</BrandText>
+      <ExpenseReimbursement key={expense.id} expense={expense} room={room} />
       {expense.splitBetween.map((id, index) => {
         const member = room.members.find((item) => item.id === id);
         return (

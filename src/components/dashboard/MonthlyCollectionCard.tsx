@@ -24,6 +24,15 @@ export function MonthlyCollectionCard({
       <BrandText style={styles.text}>
         Maintained by {maintainer?.name ?? "your room maintainer"}
       </BrandText>
+      <BrandText style={styles.text}>
+        Room cash: {money(summary.cashBalance)} · Owed to members:{" "}
+        {money(summary.reimbursementDue)}
+      </BrandText>
+      {summary.balance < 0 ? (
+        <BrandText weight="semibold" style={styles.text}>
+          Shortfall carried forward: {money(-summary.balance)}
+        </BrandText>
+      ) : null}
       {summary.monthlyBudget !== null ? (
         <>
           <BrandText style={styles.text}>
@@ -62,6 +71,22 @@ export function MonthlyCollectionCard({
           Manage monthly budget →
         </BrandText>
       </Pressable>
+      {summary.reimbursementDue > 0 ? (
+        <Pressable
+          accessibilityRole="button"
+          style={styles.link}
+          onPress={() =>
+            router.navigate({
+              pathname: "/rooms/[roomId]/expenses",
+              params: { roomId: room.id },
+            })
+          }
+        >
+          <BrandText weight="semibold" style={styles.linkText}>
+            Review reimbursements →
+          </BrandText>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
