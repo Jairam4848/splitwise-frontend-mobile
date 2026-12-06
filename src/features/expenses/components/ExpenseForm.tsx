@@ -16,6 +16,7 @@ import {
 } from "react-native";
 import { useExpenseForm } from "../useExpenseForm";
 import { ExpenseMembers } from "./ExpenseMembers";
+import { ExpenseReimbursementOption } from "./ExpenseReimbursementOption";
 
 export function ExpenseForm({
   room,
@@ -26,8 +27,16 @@ export function ExpenseForm({
   onSaved?: () => void;
   showHeading?: boolean;
 }) {
-  const { form, errors, shares, change, toggleMember, save } =
-    useExpenseForm(room);
+  const {
+    form,
+    errors,
+    shares,
+    change,
+    toggleMember,
+    save,
+    alreadyReimbursed,
+    setAlreadyReimbursed,
+  } = useExpenseForm(room);
   const descriptionRef = useRef<ComponentRef<typeof TextInput>>(null);
   const amountRef = useRef<ComponentRef<typeof TextInput>>(null);
   function submit() {
@@ -156,6 +165,14 @@ export function ExpenseForm({
           </BrandText>
         ) : null}
       </View>
+      {form.fundingSource === "member" ? (
+        <ExpenseReimbursementOption
+          room={room}
+          memberId={form.paidBy}
+          checked={alreadyReimbursed}
+          onChange={setAlreadyReimbursed}
+        />
+      ) : null}
       <View style={styles.section}>
         <BrandText weight="semibold" style={styles.sectionTitle}>
           Category

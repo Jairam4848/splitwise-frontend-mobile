@@ -17,12 +17,15 @@ export function useExpenseForm(room: Room) {
     splitBetween: room.members.map((member) => member.id),
   });
   const [errors, setErrors] = useState<ExpenseFormErrors>({});
+  const [alreadyReimbursed, setAlreadyReimbursed] = useState(false);
 
   function change<K extends keyof ExpenseFormValues>(
     field: K,
     value: ExpenseFormValues[K],
   ) {
     setForm((current) => ({ ...current, [field]: value }));
+    if (field === "fundingSource" || field === "paidBy" || field === "amount")
+      setAlreadyReimbursed(false);
     const result = expenseFormSchema.shape[field].safeParse(value);
     setErrors((current) => ({
       ...current,
@@ -58,12 +61,17 @@ export function useExpenseForm(room: Room) {
       return nextErrors;
     }
     try {
-      useExpenseStore.getState().addExpense(result.data);
+      useExpenseStore.getState().addExpense(result.data, { alreadyReimbursed });
       setForm((current) => ({ ...current, amount: "", description: "" }));
       setErrors({});
+      setAlreadyReimbursed(false);
       useToastStore
         .getState()
-        .show("Expense added. Your room balances are updated.");
+        .show(
+          alreadyReimbursed
+            ? "Purchase and completed reimbursement recorded. Bill counted once."
+            : "Expense added. Your room balances are updated.",
+        );
       return null;
     } catch (error) {
       const nextErrors = {
@@ -77,5 +85,14 @@ export function useExpenseForm(room: Room) {
     }
   }
 
-  return { form, errors, shares, change, toggleMember, save };
+  return {
+    form,
+    errors,
+    shares,
+    change,
+    toggleMember,
+    save,
+    alreadyReimbursed,
+    setAlreadyReimbursed,
+  };
 }
