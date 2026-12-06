@@ -20,6 +20,7 @@ import type { Room } from "@/types/room";
 import { RoomIdentityCard } from "./components/RoomIdentityCard";
 import { RoomSettingsLinks } from "./components/RoomSettingsLinks";
 import { useRoomSettings } from "./useRoomSettings";
+import { RoomManagement } from "./components/RoomManagement";
 
 export function RoomSettingsScreen() {
   const room = useRoom();
@@ -119,6 +120,7 @@ function SettingsForm({ room }: { room: Room }) {
               />
             </Pressable>
           </View>
+          <RoomManagement room={room} />
           <RoomSettingsLinks room={room} />
           <Pressable
             accessibilityRole="button"

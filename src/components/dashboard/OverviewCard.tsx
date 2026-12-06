@@ -110,7 +110,7 @@ export function OverviewCard({
           </View>
         </View>
         <BrandText style={styles.heroNote}>
-          Room balance = contributions collected − expenses.
+          Room balance = opening balance + collected − expenses.
         </BrandText>
       </View>
       <View style={styles.statsRow}>

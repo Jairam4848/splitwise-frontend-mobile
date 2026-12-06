@@ -42,6 +42,7 @@ export const createRoomSchema = z.object({
 });
 export const roomSchema = createRoomSchema.extend({
   id: idSchema,
+  maintainerId: idSchema.optional(),
   members: z
     .array(memberSchema)
     .min(1)

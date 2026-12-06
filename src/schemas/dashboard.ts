@@ -19,6 +19,19 @@ export const roomPlanSchema = z.object({
   period: periodSchema,
   nextMonthBudget: amountSchema,
 });
+export const monthlyBudgetSchema = z.object({
+  roomId: idSchema,
+  period: periodSchema,
+  amount: amountSchema,
+  memberIds: z
+    .array(idSchema)
+    .min(1)
+    .refine(
+      (ids) => new Set(ids).size === ids.length,
+      "Choose each member once",
+    ),
+});
+export type MonthlyBudget = z.infer<typeof monthlyBudgetSchema>;
 export const scheduledBillSchema = z.object({
   id: idSchema,
   roomId: idSchema,

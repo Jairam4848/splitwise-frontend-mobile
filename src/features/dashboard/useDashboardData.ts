@@ -16,6 +16,7 @@ export function useDashboardData() {
   const sampleRoomId = useDashboardStore((state) => state.sampleRoomId);
   const contributions = useDashboardStore((state) => state.contributions);
   const plans = useDashboardStore((state) => state.plans);
+  const monthlyBudgets = useDashboardStore((state) => state.monthlyBudgets);
   const bills = useDashboardStore((state) => state.bills);
   const [period, setPeriod] = useState(() => monthKey());
   const room = rooms.find((item) => item.id === selectedRoomId) ?? rooms[0];
@@ -30,9 +31,10 @@ export function useDashboardData() {
             plans.find(
               (plan) => plan.roomId === room.id && plan.period === period,
             ),
+            monthlyBudgets,
           )
         : null,
-    [room, expenses, contributions, period, plans],
+    [room, expenses, contributions, period, plans, monthlyBudgets],
   );
   const dueBills = useMemo(
     () =>
@@ -51,6 +53,13 @@ export function useDashboardData() {
   }, [preview, rooms.length]);
 
   return {
-    rooms, room, user, sampleRoomId, summary, dueBills, period, setPeriod,
+    rooms,
+    room,
+    user,
+    sampleRoomId,
+    summary,
+    dueBills,
+    period,
+    setPeriod,
   };
 }

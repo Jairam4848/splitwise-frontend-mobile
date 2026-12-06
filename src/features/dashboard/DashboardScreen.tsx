@@ -1,6 +1,7 @@
 import { ActivityList } from "@/components/dashboard/ActivityList";
 import { SectionHeading } from "@/components/dashboard/DashboardUI";
 import { OverviewCard } from "@/components/dashboard/OverviewCard";
+import { MonthlyCollectionCard } from "@/components/dashboard/MonthlyCollectionCard";
 import { SpendingChart } from "@/components/dashboard/SpendingChart";
 import { colors } from "@/constants/colors";
 import type { DashboardSheetName, RoomSection } from "@/types/dashboard";
@@ -110,6 +111,7 @@ export function DashboardScreen() {
               onContribution={() => recordFor()}
               onMembers={() => roomRoute("members")}
             />
+            <MonthlyCollectionCard room={room} summary={summary} />
             <DashboardContributions
               room={room}
               summary={summary}

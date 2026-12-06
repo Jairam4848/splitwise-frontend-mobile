@@ -134,9 +134,9 @@ export function DashboardSheets({
             onSelect={onRecord}
           />
           <BrandText style={styles.description}>
-            Shares are allocated from each expense’s selected members, including
-            rounding remainders. Extra contributions are shown as credit; they
-            aren’t silently transferred.
+            A saved monthly budget sets contribution targets equally for its
+            selected members. Without a budget, targets follow expense splits.
+            Extra contributions stay in the room balance.
           </BrandText>
           <BrandButton
             title="Record a contribution"

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { createId } from "@/lib/id";
+import { requireRoomMaintainer } from "@/lib/roomPermissions";
 import {
   createRoomSchema,
   memberSchema,
@@ -12,6 +13,7 @@ type RoomState = {
   rooms: Room[];
   createRoom: (input: CreateRoomInput, owner: Member) => Room;
   renameRoom: (roomId: string, name: string) => void;
+  setMaintainer: (roomId: string, memberId: string) => void;
   addMember: (roomId: string, member: Member) => void;
   reset: () => void;
 };
@@ -23,6 +25,7 @@ export const useRoomStore = create<RoomState>()((set, get) => ({
       ...createRoomSchema.parse(input),
       id: createId("room"),
       members: [memberSchema.parse(owner)],
+      maintainerId: owner.id,
       createdAt: new Date().toISOString(),
     });
     set((state) => ({ rooms: [...state.rooms, room] }));
@@ -35,6 +38,18 @@ export const useRoomStore = create<RoomState>()((set, get) => ({
     set((state) => ({
       rooms: state.rooms.map((room) =>
         room.id === roomId ? { ...room, name: parsed } : room,
+      ),
+    }));
+  },
+  setMaintainer: (roomId, memberId) => {
+    const room = get().rooms.find((item) => item.id === roomId);
+    if (!room) throw new Error("Room not found");
+    requireRoomMaintainer(room);
+    if (!room.members.some((member) => member.id === memberId))
+      throw new Error("Choose a member of this room");
+    set((state) => ({
+      rooms: state.rooms.map((item) =>
+        item.id === roomId ? { ...item, maintainerId: memberId } : item,
       ),
     }));
   },

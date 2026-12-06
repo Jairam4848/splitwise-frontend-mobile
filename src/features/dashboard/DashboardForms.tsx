@@ -12,7 +12,10 @@ import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 export function ContributionForm({
-  room, period, initialMemberId, onSaved,
+  room,
+  period,
+  initialMemberId,
+  onSaved,
 }: {
   room: Room;
   period: string;
@@ -60,14 +63,12 @@ export function ContributionForm({
         title="Record contribution"
         onPress={() => {
           try {
-            useDashboardStore
-              .getState()
-              .addContribution({
-                roomId: room.id,
-                memberId,
-                period,
-                amount: parseCurrency(amount),
-              });
+            useDashboardStore.getState().addContribution({
+              roomId: room.id,
+              memberId,
+              period,
+              amount: parseCurrency(amount),
+            });
             onSaved();
           } catch (cause) {
             setError(validationMessage(cause));
@@ -110,20 +111,20 @@ export function BudgetForm({
         error={error}
       />
       <BrandText style={styles.description}>
-        This is an estimate. Saving it doesn’t add an expense or change any
-        payment records.
+        Saving sets next month’s budget and splits its collection target between
+        the current roommates after carry-forward. It does not add an expense or
+        record a payment.
       </BrandText>
       <BrandButton
         title="Save estimate"
         onPress={() => {
           try {
-            useDashboardStore
-              .getState()
-              .setPlan({
-                roomId: room.id,
-                period,
-                nextMonthBudget: parseCurrency(amount),
-              });
+            useDashboardStore.getState().setMonthlyBudget({
+              roomId: room.id,
+              period: shiftMonth(period, 1),
+              amount: parseCurrency(amount),
+              memberIds: room.members.map((member) => member.id),
+            });
             onSaved();
           } catch (cause) {
             setError(validationMessage(cause));

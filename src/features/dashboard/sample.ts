@@ -1,6 +1,7 @@
 import { useRoomStore } from "@/store/roomStore";
 import { useExpenseStore } from "@/store/expenseStore";
 import { useDashboardStore } from "@/store/dashboardStore";
+import { useAuthStore } from "@/store/authStore";
 import { monthKey } from "@/features/dashboard/calculations";
 import type { Category } from "@/constants/categories";
 
@@ -19,6 +20,8 @@ export function loadSampleRoom(now = new Date()): string {
     id: `sample-${name.toLowerCase()}`,
     name,
   }));
+  const user = useAuthStore.getState().user;
+  if (user) people[0] = { id: user.id, name: user.name };
   const room = useRoomStore
     .getState()
     .createRoom({ name: "Hyderabad Flat", currency: "INR" }, people[0]);
@@ -96,14 +99,12 @@ export function loadSampleRoom(now = new Date()): string {
       12,
     ).toISOString();
   definitions.forEach((item) => {
-    const expense = useExpenseStore
-      .getState()
-      .addExpense({
-        roomId: room.id,
-        ...item,
-        paidBy: people[0].id,
-        splitBetween: people.map((member) => member.id),
-      });
+    const expense = useExpenseStore.getState().addExpense({
+      roomId: room.id,
+      ...item,
+      paidBy: people[0].id,
+      splitBetween: people.map((member) => member.id),
+    });
     useExpenseStore.setState((state) => ({
       expenses: state.expenses.map((record) =>
         record.id === expense.id
@@ -114,14 +115,12 @@ export function loadSampleRoom(now = new Date()): string {
   });
   const amounts = [900000, 800000, 1000000, 900000, 900000, 900000];
   people.forEach((member, index) => {
-    const contribution = useDashboardStore
-      .getState()
-      .addContribution({
-        roomId: room.id,
-        memberId: member.id,
-        amount: amounts[index],
-        period: monthKey(now),
-      });
+    const contribution = useDashboardStore.getState().addContribution({
+      roomId: room.id,
+      memberId: member.id,
+      amount: amounts[index],
+      period: monthKey(now),
+    });
     useDashboardStore.setState((state) => ({
       contributions: state.contributions.map((record) =>
         record.id === contribution.id
@@ -130,13 +129,11 @@ export function loadSampleRoom(now = new Date()): string {
       ),
     }));
   });
-  useDashboardStore
-    .getState()
-    .setPlan({
-      roomId: room.id,
-      period: monthKey(now),
-      nextMonthBudget: 5400000,
-    });
+  useDashboardStore.getState().setPlan({
+    roomId: room.id,
+    period: monthKey(now),
+    nextMonthBudget: 5400000,
+  });
   for (const [index, title] of [
     "Water & maintenance",
     "Gas refill",
@@ -147,15 +144,13 @@ export function loadSampleRoom(now = new Date()): string {
       now.getDate() + 4 + index * 3,
       12,
     );
-    useDashboardStore
-      .getState()
-      .addBill({
-        id: `${room.id}-bill-${index}`,
-        roomId: room.id,
-        title,
-        amount: index === 0 ? 75000 : 110000,
-        dueAt: due.toISOString(),
-      });
+    useDashboardStore.getState().addBill({
+      id: `${room.id}-bill-${index}`,
+      roomId: room.id,
+      title,
+      amount: index === 0 ? 75000 : 110000,
+      dueAt: due.toISOString(),
+    });
   }
   useDashboardStore.getState().markSampleRoom(room.id);
   return room.id;

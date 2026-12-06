@@ -1,7 +1,11 @@
 import { splitAmount } from "@/lib/calculations";
 import type { Expense } from "@/types/expense";
 import type { Room } from "@/types/room";
-import type { Contribution, RoomPlan } from "@/schemas/dashboard";
+import type {
+  Contribution,
+  RoomPlan,
+  MonthlyBudget,
+} from "@/schemas/dashboard";
 
 export function monthKey(date = new Date()): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
@@ -46,7 +50,29 @@ export function dashboardSummary(
   allContributions: readonly Contribution[],
   period: string,
   plan?: RoomPlan,
+  budgets: readonly MonthlyBudget[] = [],
 ) {
+  const openingBalance =
+    allContributions
+      .filter((item) => item.roomId === room.id && item.period < period)
+      .reduce((sum, item) => sum + item.amount, 0) -
+    allExpenses
+      .filter(
+        (item) =>
+          item.roomId === room.id &&
+          monthKey(new Date(item.createdAt)) < period,
+      )
+      .reduce((sum, item) => sum + item.amount, 0);
+  const budget = budgets.find(
+    (item) => item.roomId === room.id && item.period === period,
+  );
+  const collectionTarget = budget
+    ? Math.max(0, budget.amount - openingBalance)
+    : null;
+  const targets =
+    budget && collectionTarget !== null && collectionTarget > 0
+      ? splitAmount(collectionTarget, budget.memberIds)
+      : {};
   const expenses = allExpenses.filter(
     (item) =>
       item.roomId === room.id && monthKey(new Date(item.createdAt)) === period,
@@ -73,7 +99,8 @@ export function dashboardSummary(
     const paid = contributions
       .filter((item) => item.memberId === member.id)
       .reduce((total, item) => total + item.amount, 0);
-    const required = shares[member.id] ?? 0;
+    const expenseShare = shares[member.id] ?? 0;
+    const required = budget ? (targets[member.id] ?? 0) : expenseShare;
     const remaining = required - paid;
     const status =
       remaining < 0
@@ -85,7 +112,7 @@ export function dashboardSummary(
           : paid > 0
             ? "Partial"
             : "Pending";
-    return { ...member, required, paid, remaining, status };
+    return { ...member, required, expenseShare, paid, remaining, status };
   });
   const categories = Object.entries(
     expenses.reduce<Record<string, number>>((totals, item) => {
@@ -104,17 +131,25 @@ export function dashboardSummary(
     weekly[
       Math.min(4, Math.floor((new Date(expense.createdAt).getDate() - 1) / 7))
     ] += expense.amount;
-  const balance = collected - spent;
+  const balance = openingBalance + collected - spent;
+  const nextBudget = budgets.find(
+    (item) => item.roomId === room.id && item.period === shiftMonth(period, 1),
+  );
   const forecast =
-    plan?.roomId === room.id && plan.period === period
+    nextBudget?.amount ??
+    (plan?.roomId === room.id && plan.period === period
       ? plan.nextMonthBudget
-      : null;
+      : (budget?.amount ?? null));
   return {
     expenses,
     contributions,
     spent,
     collected,
     balance,
+    openingBalance,
+    monthlyBudget: budget?.amount ?? null,
+    collectionTarget,
+    targetMemberIds: budget?.memberIds ?? [],
     members,
     categories,
     weekly,
@@ -130,7 +165,10 @@ export function dashboardSummary(
     nextContribution:
       forecast === null
         ? null
-        : Math.ceil(Math.max(0, forecast - balance) / room.members.length),
+        : Math.ceil(
+            Math.max(0, forecast - balance) /
+              (nextBudget?.memberIds.length ?? room.members.length),
+          ),
   };
 }
 

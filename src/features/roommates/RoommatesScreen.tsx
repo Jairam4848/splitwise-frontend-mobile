@@ -17,6 +17,7 @@ import { AddRoommateSheet } from "./components/AddRoommateSheet";
 import { RoommateCard } from "./components/RoommateCard";
 import { RoommatesOverview } from "./components/RoommatesOverview";
 import { EditContributionsSheet } from "./components/EditContributionsSheet";
+import { MonthlyCollectionCard } from "@/components/dashboard/MonthlyCollectionCard";
 
 export function RoommatesScreen() {
   const room = useRoom();
@@ -32,10 +33,19 @@ function Roommates({ room }: { room: Room }) {
   >(null);
   const expenses = useExpenseStore((state) => state.expenses);
   const contributions = useDashboardStore((state) => state.contributions);
+  const budgets = useDashboardStore((state) => state.monthlyBudgets);
   const userId = useAuthStore((state) => state.user?.id);
   const summary = useMemo(
-    () => dashboardSummary(room, expenses, contributions, period),
-    [room, expenses, contributions, period],
+    () =>
+      dashboardSummary(
+        room,
+        expenses,
+        contributions,
+        period,
+        undefined,
+        budgets,
+      ),
+    [room, expenses, contributions, period, budgets],
   );
   const members = useMemo(
     () =>
@@ -67,22 +77,25 @@ function Roommates({ room }: { room: Room }) {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
         ListHeaderComponent={
-          <RoommatesOverview
-            roomName={room.name}
-            count={room.members.length}
-            covered={summary.paidCount}
-            pending={summary.pendingCount}
-            period={period}
-            query={query}
-            filter={filter}
-            onPeriod={setPeriod}
-            onQuery={setQuery}
-            onFilter={setFilter}
-            onAdd={() => {
-              Keyboard.dismiss();
-              setSheet({ kind: "add" });
-            }}
-          />
+          <View style={{ gap: 12, marginBottom: 10 }}>
+            <MonthlyCollectionCard room={room} summary={summary} />
+            <RoommatesOverview
+              roomName={room.name}
+              count={room.members.length}
+              covered={summary.paidCount}
+              pending={summary.pendingCount}
+              period={period}
+              query={query}
+              filter={filter}
+              onPeriod={setPeriod}
+              onQuery={setQuery}
+              onFilter={setFilter}
+              onAdd={() => {
+                Keyboard.dismiss();
+                setSheet({ kind: "add" });
+              }}
+            />
+          </View>
         }
         renderItem={({ item }) => (
           <RoommateCard
@@ -90,6 +103,10 @@ function Roommates({ room }: { room: Room }) {
             index={room.members.findIndex((member) => member.id === item.id)}
             currency={room.currency}
             isYou={userId === item.id}
+            isMaintainer={
+              item.id === (room.maintainerId ?? room.members[0]?.id)
+            }
+            hasBudget={summary.monthlyBudget !== null}
             onEdit={() => {
               Keyboard.dismiss();
               setSheet({ kind: "edit", memberId: item.id });

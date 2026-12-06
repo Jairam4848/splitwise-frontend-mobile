@@ -1,7 +1,10 @@
 import { create } from "zustand";
 import { createId } from "@/lib/id";
+import { requireRoomMaintainer } from "@/lib/roomPermissions";
 import {
   contributionSchema,
+  monthlyBudgetSchema,
+  type MonthlyBudget,
   roomPlanSchema,
   scheduledBillSchema,
   type ContributionInput,
@@ -15,6 +18,8 @@ type DashboardState = {
   selectedRoomId: string | null;
   sampleRoomId: string | null;
   contributions: Contribution[];
+  monthlyBudgets: MonthlyBudget[];
+  setMonthlyBudget: (input: MonthlyBudget) => void;
   plans: RoomPlan[];
   bills: ScheduledBill[];
   selectRoom: (id: string) => void;
@@ -36,6 +41,27 @@ export const useDashboardStore = create<DashboardState>()((set, get) => ({
   selectedRoomId: null,
   sampleRoomId: null,
   contributions: [],
+  monthlyBudgets: [],
+  setMonthlyBudget: (input) => {
+    const budget = monthlyBudgetSchema.parse(input);
+    const room = requireRoom(budget.roomId);
+    requireRoomMaintainer(room);
+    if (
+      budget.memberIds.some(
+        (id) => !room.members.some((member) => member.id === id),
+      )
+    )
+      throw new Error("Choose current room members for the budget");
+    set((state) => ({
+      monthlyBudgets: [
+        ...state.monthlyBudgets.filter(
+          (item) =>
+            item.roomId !== budget.roomId || item.period !== budget.period,
+        ),
+        budget,
+      ],
+    }));
+  },
   plans: [],
   bills: [],
   selectRoom: (id) => {
@@ -71,7 +97,7 @@ export const useDashboardStore = create<DashboardState>()((set, get) => ({
   },
   setPlan: (input) => {
     const plan = roomPlanSchema.parse(input);
-    requireRoom(plan.roomId);
+    requireRoomMaintainer(requireRoom(plan.roomId));
     set((state) => ({
       plans: [
         ...state.plans.filter(
@@ -97,6 +123,7 @@ export const useDashboardStore = create<DashboardState>()((set, get) => ({
       selectedRoomId: null,
       sampleRoomId: null,
       contributions: [],
+      monthlyBudgets: [],
       plans: [],
       bills: [],
     }),

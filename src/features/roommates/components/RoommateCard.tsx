@@ -13,6 +13,8 @@ export function RoommateCard({
   isYou,
   onRecord,
   onEdit,
+  isMaintainer,
+  hasBudget,
 }: {
   member: Roommate;
   index: number;
@@ -20,6 +22,8 @@ export function RoommateCard({
   isYou: boolean;
   onRecord: () => void;
   onEdit: () => void;
+  isMaintainer: boolean;
+  hasBudget: boolean;
 }) {
   const pending = member.remaining > 0;
   return (
@@ -31,7 +35,9 @@ export function RoommateCard({
             {member.name}
             {isYou ? " (you)" : ""}
           </BrandText>
-          <BrandText style={styles.subtitle}>Roommate</BrandText>
+          <BrandText style={styles.subtitle}>
+            {isMaintainer ? "Room maintainer" : "Roommate"}
+          </BrandText>
         </View>
         <View style={[styles.badge, pending && styles.pendingBadge]}>
           <BrandText
@@ -83,26 +89,28 @@ export function RoommateCard({
       </View>
       <View style={styles.amounts}>
         <View style={styles.copy}>
-          <BrandText style={styles.label}>Expense share</BrandText>
+          <BrandText style={styles.label}>
+            {hasBudget ? "Monthly target" : "Expense share"}
+          </BrandText>
           <BrandText weight="medium" style={styles.share}>
             {formatCurrency(member.required, currency)}
           </BrandText>
         </View>
         <View style={styles.right}>
-          <BrandText style={styles.label}>
-            Covered amount
-          </BrandText>
-          <BrandText
-            weight="medium"
-            style={[styles.share, styles.credit]}
-          >
+          <BrandText style={styles.label}>Covered amount</BrandText>
+          <BrandText weight="medium" style={[styles.share, styles.credit]}>
             {formatCurrency(Math.min(member.paid, member.required), currency)}
           </BrandText>
         </View>
       </View>
+      {hasBudget ? (
+        <BrandText style={styles.label}>
+          Actual expense share: {formatCurrency(member.expenseShare, currency)}
+        </BrandText>
+      ) : null}
       {member.required === 0 ? (
         <BrandText style={styles.label}>
-          No expense share this month. Contributions stay as room credit.
+          No collection due in this view. Contributions stay as room credit.
         </BrandText>
       ) : null}
       <View style={styles.actions}>
