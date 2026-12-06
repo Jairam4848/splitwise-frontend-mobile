@@ -19,6 +19,7 @@ type DashboardState = {
   bills: ScheduledBill[];
   selectRoom: (id: string) => void;
   addContribution: (input: ContributionInput) => Contribution;
+  updateContribution: (roomId: string, id: string, amount: number) => void;
   setPlan: (input: RoomPlan) => void;
   addBill: (input: ScheduledBill) => void;
   markSampleRoom: (id: string) => void;
@@ -31,7 +32,7 @@ function requireRoom(id: string) {
   return room;
 }
 
-export const useDashboardStore = create<DashboardState>()((set) => ({
+export const useDashboardStore = create<DashboardState>()((set, get) => ({
   selectedRoomId: null,
   sampleRoomId: null,
   contributions: [],
@@ -52,6 +53,21 @@ export const useDashboardStore = create<DashboardState>()((set) => ({
       throw new Error("Choose a member of this room");
     set((state) => ({ contributions: [...state.contributions, data] }));
     return data;
+  },
+  updateContribution: (roomId, id, amount) => {
+    const room = requireRoom(roomId);
+    const existing = get().contributions.find(
+      (item) => item.id === id && item.roomId === roomId,
+    );
+    if (!existing) throw new Error("Contribution no longer exists");
+    if (!room.members.some((member) => member.id === existing.memberId))
+      throw new Error("Member no longer belongs to this room");
+    const updated = contributionSchema.parse({ ...existing, amount });
+    set((state) => ({
+      contributions: state.contributions.map((item) =>
+        item.id === id && item.roomId === roomId ? updated : item,
+      ),
+    }));
   },
   setPlan: (input) => {
     const plan = roomPlanSchema.parse(input);

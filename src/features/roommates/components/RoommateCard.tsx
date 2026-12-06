@@ -12,12 +12,14 @@ export function RoommateCard({
   currency,
   isYou,
   onRecord,
+  onEdit,
 }: {
   member: Roommate;
   index: number;
   currency: Currency;
   isYou: boolean;
   onRecord: () => void;
+  onEdit: () => void;
 }) {
   const pending = member.remaining > 0;
   return (
@@ -36,7 +38,13 @@ export function RoommateCard({
             weight="medium"
             style={[styles.badgeText, pending && styles.pendingText]}
           >
-            {member.status === "Extra" ? "Credit" : member.status}
+            {pending
+              ? "Pending"
+              : member.required > 0
+                ? "Covered"
+                : member.paid > 0
+                  ? "Credit"
+                  : "No share yet"}
           </BrandText>
         </View>
       </View>
@@ -53,7 +61,7 @@ export function RoommateCard({
               ? "Left to contribute"
               : member.remaining < 0
                 ? "Extra contribution"
-                : "Expense share"}
+                : "Pending"}
           </BrandText>
           <BrandText
             weight="semibold"
@@ -67,24 +75,60 @@ export function RoommateCard({
                 ? member.remaining
                 : member.remaining < 0
                   ? -member.remaining
-                  : member.required,
+                  : 0,
               currency,
             )}
           </BrandText>
         </View>
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Record a contribution for ${member.name}`}
-        onPress={onRecord}
-        style={({ pressed }) => [styles.action, pressed && { opacity: 0.65 }]}
-      >
-        <BrandIcon name="wallet" size={16} color="#76648D" />
-        <BrandText weight="medium" style={styles.actionText}>
-          Record contribution
+      <View style={styles.amounts}>
+        <View style={styles.copy}>
+          <BrandText style={styles.label}>Expense share</BrandText>
+          <BrandText weight="medium" style={styles.share}>
+            {formatCurrency(member.required, currency)}
+          </BrandText>
+        </View>
+        <View style={styles.right}>
+          <BrandText style={styles.label}>
+            Covered amount
+          </BrandText>
+          <BrandText
+            weight="medium"
+            style={[styles.share, styles.credit]}
+          >
+            {formatCurrency(Math.min(member.paid, member.required), currency)}
+          </BrandText>
+        </View>
+      </View>
+      {member.required === 0 ? (
+        <BrandText style={styles.label}>
+          No expense share this month. Contributions stay as room credit.
         </BrandText>
-        <BrandIcon name="chevron" size={13} color="#76648D" />
-      </Pressable>
+      ) : null}
+      <View style={styles.actions}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Record a contribution for ${member.name}`}
+          onPress={onRecord}
+          style={({ pressed }) => [styles.action, pressed && { opacity: 0.65 }]}
+        >
+          <BrandIcon name="wallet" size={16} color="#76648D" />
+          <BrandText weight="medium" style={styles.actionText}>
+            Add money
+          </BrandText>
+          <BrandIcon name="chevron" size={13} color="#76648D" />
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Edit contributions for ${member.name}`}
+          onPress={onEdit}
+          style={({ pressed }) => [styles.action, pressed && { opacity: 0.65 }]}
+        >
+          <BrandText weight="medium" style={styles.actionText}>
+            Edit amounts
+          </BrandText>
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -130,6 +174,7 @@ const styles = StyleSheet.create({
   right: { flex: 1, minWidth: 100, alignItems: "flex-end", gap: 3 },
   credit: { color: "#4C6551" },
   action: {
+    flex: 1,
     minHeight: 44,
     backgroundColor: "#F4EFF8",
     borderRadius: 12,
@@ -139,4 +184,6 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   actionText: { fontSize: 11, color: "#76648D" },
+  actions: { flexDirection: "row", gap: 8 },
+  share: { fontSize: 12 },
 });

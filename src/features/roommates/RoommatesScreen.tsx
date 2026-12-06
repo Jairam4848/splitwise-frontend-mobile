@@ -16,6 +16,7 @@ import type { RoommateFilter } from "@/types/roommate";
 import { AddRoommateSheet } from "./components/AddRoommateSheet";
 import { RoommateCard } from "./components/RoommateCard";
 import { RoommatesOverview } from "./components/RoommatesOverview";
+import { EditContributionsSheet } from "./components/EditContributionsSheet";
 
 export function RoommatesScreen() {
   const room = useRoom();
@@ -27,7 +28,7 @@ function Roommates({ room }: { room: Room }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<RoommateFilter>("all");
   const [sheet, setSheet] = useState<
-    { kind: "add" } | { kind: "contribution"; memberId: string } | null
+    { kind: "add" } | { kind: "contribution" | "edit"; memberId: string } | null
   >(null);
   const expenses = useExpenseStore((state) => state.expenses);
   const contributions = useDashboardStore((state) => state.contributions);
@@ -89,6 +90,10 @@ function Roommates({ room }: { room: Room }) {
             index={room.members.findIndex((member) => member.id === item.id)}
             currency={room.currency}
             isYou={userId === item.id}
+            onEdit={() => {
+              Keyboard.dismiss();
+              setSheet({ kind: "edit", memberId: item.id });
+            }}
             onRecord={() => {
               Keyboard.dismiss();
               setSheet({ kind: "contribution", memberId: item.id });
@@ -127,6 +132,15 @@ function Roommates({ room }: { room: Room }) {
       />
       {sheet?.kind === "add" ? (
         <AddRoommateSheet room={room} onClose={close} />
+      ) : null}
+      {sheet?.kind === "edit" ? (
+        <EditContributionsSheet
+          key={`${room.id}-${period}-${sheet.memberId}`}
+          room={room}
+          memberId={sheet.memberId}
+          period={period}
+          onClose={close}
+        />
       ) : null}
       {sheet?.kind === "contribution" ? (
         <DashboardSheet title="Record a contribution" visible onClose={close}>
