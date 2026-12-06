@@ -13,6 +13,7 @@ import { useReducedMotion } from "react-native-reanimated";
 import { BrandText } from "@/components/brand/BrandText";
 import { IconButton } from "@/components/dashboard/DashboardUI";
 import { colors } from "@/constants/colors";
+import { Toast } from "@/components/Toast";
 
 export function DashboardSheet({
   title,
@@ -66,6 +67,7 @@ export function DashboardSheet({
             {children}
           </ScrollView>
         </SafeAreaView>
+        {visible ? <Toast hostOnly /> : null}
       </KeyboardAvoidingView>
     </Modal>
   );

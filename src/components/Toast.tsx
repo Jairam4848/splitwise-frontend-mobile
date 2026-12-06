@@ -1,83 +1,56 @@
 import { useEffect } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { BrandIcon } from "@/components/brand/BrandIcon";
-import { BrandText } from "@/components/brand/BrandText";
-import { colors } from "@/constants/colors";
+import NativeToast, { type ToastConfig } from "react-native-toast-message";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useReducedMotion } from "react-native-reanimated";
+import { ToastCard } from "@/components/toast/ToastCard";
 import { useToastStore } from "@/store/toastStore";
 
-export function Toast() {
+const config: ToastConfig = {
+  success: ({ text1, text2, hide }) => (
+    <ToastCard
+      variant="success"
+      title={text1}
+      message={text2}
+      onDismiss={hide}
+    />
+  ),
+  error: ({ text1, text2, hide }) => (
+    <ToastCard variant="error" title={text1} message={text2} onDismiss={hide} />
+  ),
+};
+
+// Modal hosts share the appearance; the root alone bridges Zustand events.
+export function Toast({ hostOnly = false }: { hostOnly?: boolean }) {
   const toast = useToastStore((state) => state.toast);
-  const dismiss = useToastStore((state) => state.dismiss);
-
+  const insets = useSafeAreaInsets();
+  const reducedMotion = useReducedMotion();
+  const topOffset = insets.top + 12;
   useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => dismiss(toast.id), 4000);
-    return () => clearTimeout(timer);
-  }, [toast, dismiss]);
-
-  if (!toast) return null;
-  const color = toast.variant === "success" ? colors.sageInk : colors.error;
+    if (hostOnly) return;
+    if (!toast) {
+      NativeToast.hide();
+      return;
+    }
+    NativeToast.show({
+      type: toast.variant,
+      text1:
+        toast.variant === "success" ? "All done" : "Something needs attention",
+      text2: toast.message,
+      position: "top",
+      topOffset,
+      visibilityTime: toast.variant === "error" ? 6000 : 4500,
+      onHide: () => useToastStore.getState().dismiss(toast.id),
+    });
+  }, [toast, hostOnly, topOffset]);
   return (
-    <SafeAreaView
-      edges={["bottom"]}
-      pointerEvents="box-none"
-      style={styles.container}
-    >
-      <View style={[styles.toast, { borderColor: color }]}>
-        <BrandIcon
-          name={toast.variant === "success" ? "check" : "bell"}
-          size={20}
-          color={color}
-        />
-        <BrandText
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-          style={styles.message}
-        >
-          {toast.message}
-        </BrandText>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Dismiss message"
-          onPress={() => dismiss(toast.id)}
-          style={styles.close}
-        >
-          <BrandIcon name="close" size={18} color={colors.muted} />
-        </Pressable>
-      </View>
-    </SafeAreaView>
+    <NativeToast
+      config={config}
+      position="top"
+      topOffset={topOffset}
+      animationConfig={{
+        enter: { type: "timing", duration: reducedMotion ? 0 : 320 },
+        exit: { type: "timing", duration: reducedMotion ? 0 : 220 },
+      }}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    position: "absolute",
-    bottom: 16,
-    left: 16,
-    right: 16,
-    zIndex: 1000,
-    alignItems: "center",
-  },
-  toast: {
-    width: "100%",
-    maxWidth: 480,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    paddingLeft: 16,
-    paddingVertical: 6,
-    paddingRight: 4,
-    borderWidth: 1,
-    borderRadius: 16,
-    backgroundColor: colors.card,
-    elevation: 6,
-  },
-  message: { flex: 1, fontSize: 13, lineHeight: 20 },
-  close: {
-    minWidth: 44,
-    minHeight: 44,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
