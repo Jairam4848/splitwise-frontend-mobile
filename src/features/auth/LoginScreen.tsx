@@ -7,14 +7,24 @@ import { BrandIcon } from "@/components/brand/BrandIcon";
 import { BrandText } from "@/components/brand/BrandText";
 import { colors } from "@/constants/colors";
 import { useAuthForm } from "@/features/auth/useAuthForm";
+import { useAuthentication } from "./useAuthentication";
 import { useToastStore } from "@/store/toastStore";
 import { Link, router } from "expo-router";
 import { useRef, type ComponentRef } from "react";
 import {
-  Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, useWindowDimensions, View,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  useWindowDimensions,
+  View,
 } from "react-native";
 import Animated, {
-  FadeIn, FadeInDown, ReduceMotion,
+  FadeIn,
+  FadeInDown,
+  ReduceMotion,
 } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -22,20 +32,26 @@ const entrance = (delay: number) =>
   FadeInDown.duration(480).delay(delay).reduceMotion(ReduceMotion.System);
 
 export function LoginScreen() {
+  const { authenticate, pending } = useAuthentication();
   const { width } = useWindowDimensions();
   const compact = width < 370;
   const { form, errors, change, validate, reset } = useAuthForm("login");
   const emailRef = useRef<ComponentRef<typeof TextInput>>(null);
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
 
-  function submit() {
+  async function submit() {
+    if (pending) return;
     const nextErrors = validate();
     if (nextErrors) {
       (nextErrors.email ? emailRef : passwordRef).current?.focus();
-      useToastStore.getState().show("Please check the highlighted fields.", "error");
+      useToastStore
+        .getState()
+        .show("Please check the highlighted fields.", "error");
       return;
     }
     Keyboard.dismiss();
+    if (!(await authenticate({ email: form.email, password: form.password })))
+      return;
     reset();
     useToastStore.getState().show("Welcome! Opening your dashboard.");
     router.replace("/dashboard");
@@ -156,7 +172,11 @@ export function LoginScreen() {
                 </BrandText>
               </Link>
             </View>
-            <BrandButton title="Log in to my room" onPress={submit} />
+            <BrandButton
+              title={pending ? "Signing in..." : "Log in to my room"}
+              disabled={pending}
+              onPress={submit}
+            />
           </Animated.View>
 
           <Animated.View entering={entrance(290)} style={styles.footer}>

@@ -6,13 +6,24 @@ import { BrandButton } from "@/components/brand/BrandButton";
 import { BrandText } from "@/components/brand/BrandText";
 import { colors } from "@/constants/colors";
 import { useAuthForm } from "@/features/auth/useAuthForm";
-import { Link } from "expo-router";
-import { useRef, useState, type ComponentRef } from "react";
+import { Link, router } from "expo-router";
+import { useAuthentication } from "./useAuthentication";
+import { useToastStore } from "@/store/toastStore";
+import { useRef, type ComponentRef } from "react";
 import {
-  Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, useWindowDimensions, View,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  useWindowDimensions,
+  View,
 } from "react-native";
 import Animated, {
-  FadeIn, FadeInDown, ReduceMotion,
+  FadeIn,
+  FadeInDown,
+  ReduceMotion,
 } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
@@ -24,8 +35,14 @@ const entrance = (delay: number) =>
 export function SignupScreen() {
   const { width } = useWindowDimensions();
   const compact = width < 370;
-  const { form, errors, change: changeField, validate, reset } = useAuthForm("signup");
-  const [previewNotice, setPreviewNotice] = useState(false);
+  const {
+    form,
+    errors,
+    change: changeField,
+    validate,
+    reset,
+  } = useAuthForm("signup");
+  const { authenticate, pending } = useAuthentication();
   const nameRef = useRef<ComponentRef<typeof TextInput>>(null);
   const emailRef = useRef<ComponentRef<typeof TextInput>>(null);
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -33,10 +50,10 @@ export function SignupScreen() {
 
   function change(field: Fields, value: string) {
     changeField(field, value);
-    setPreviewNotice(false);
   }
 
-  function submit() {
+  async function submit() {
+    if (pending) return;
     const nextErrors = validate();
     if (nextErrors) {
       const refs = { name: nameRef, email: emailRef, password: passwordRef };
@@ -47,8 +64,17 @@ export function SignupScreen() {
       return;
     }
     Keyboard.dismiss();
+    if (
+      !(await authenticate({
+        name: form.name,
+        email: form.email,
+        password: form.password,
+      }))
+    )
+      return;
     reset();
-    setPreviewNotice(true);
+    useToastStore.getState().show("Your account is ready. Welcome home!");
+    router.replace("/dashboard");
   }
 
   return (
@@ -176,30 +202,11 @@ export function SignupScreen() {
               />
               <PasswordHint password={form.password} />
             </View>
-            <BrandButton title="Create my account" onPress={submit} />
-            {previewNotice ? (
-              <Animated.View
-                entering={FadeIn.duration(200).reduceMotion(
-                  ReduceMotion.System,
-                )}
-                style={styles.notice}
-                onLayout={() =>
-                  scrollRef.current?.scrollToEnd({ animated: false })
-                }
-              >
-                <BrandText accessibilityRole="alert" style={styles.noticeText}>
-                  Sign-up is coming soon. Your account hasn’t been created yet,
-                  but you can explore the app preview.
-                </BrandText>
-                <Link
-                  href={{ pathname: "/dashboard", params: { preview: "1" } }}
-                  accessibilityRole="link"
-                  style={styles.previewLink}
-                >
-                  Explore the preview →
-                </Link>
-              </Animated.View>
-            ) : null}
+            <BrandButton
+              title={pending ? "Creating account..." : "Create my account"}
+              disabled={pending}
+              onPress={submit}
+            />
           </Animated.View>
 
           <Animated.View entering={entrance(240)} style={styles.footer}>

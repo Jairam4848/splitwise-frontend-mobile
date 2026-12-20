@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { DEFAULT_CURRENCY } from "@/constants/config";
-import { createId } from "@/lib/id";
+import { roomsApi } from "@/lib/api";
 import { validationMessage } from "@/lib/validation";
 import { createRoomFormSchema } from "@/schemas/createRoom";
 import { useAuthStore } from "@/store/authStore";
@@ -19,6 +19,7 @@ export function useCreateRoomForm() {
     currency: DEFAULT_CURRENCY,
   });
   const [errors, setErrors] = useState<CreateRoomFormErrors>({});
+  const [pending, setPending] = useState(false);
   const saved = useRef(false);
   function change<K extends keyof CreateRoomFormValues>(
     field: K,
@@ -32,7 +33,7 @@ export function useCreateRoomForm() {
       [field]: result.success ? undefined : result.error.issues[0]?.message,
     }));
   }
-  function create() {
+  async function create() {
     if (saved.current) return null;
     const parsed = createRoomFormSchema.safeParse(form);
     if (!parsed.success) {
@@ -45,14 +46,19 @@ export function useCreateRoomForm() {
       return { errors: nextErrors };
     }
     try {
-      saved.current = true;
-      const { name, currency, ownerName } = parsed.data;
-      const room = useRoomStore
-        .getState()
-        .createRoom(
-          { name, currency },
-          { id: user?.id ?? createId("member"), name: ownerName },
+      const token = useAuthStore.getState().token;
+      if (!token)
+        throw new Error(
+          "Please log in or create an account before creating a room.",
         );
+      saved.current = true;
+      setPending(true);
+      const room = await roomsApi.create(parsed.data);
+      if (useAuthStore.getState().token !== token)
+        throw new Error("Your session changed. Please sign in again.");
+      useRoomStore.setState((state) => ({
+        rooms: [...state.rooms.filter((item) => item.id !== room.id), room],
+      }));
       useDashboardStore.getState().selectRoom(room.id);
       setErrors({});
       return { room };
@@ -63,7 +69,9 @@ export function useCreateRoomForm() {
       };
       setErrors(nextErrors);
       return { errors: nextErrors };
+    } finally {
+      setPending(false);
     }
   }
-  return { form, errors, change, create };
+  return { form, errors, change, create, pending };
 }

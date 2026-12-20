@@ -171,13 +171,14 @@ export function ProfileScreen() {
           onClose={() => setSheet(null)}
         >
           <BrandText style={styles.description}>
-            Rooms, expenses, contributions, and repayments are kept in memory
-            for this local preview. Restarting or reloading the app clears them.
+            Accounts and API-created rooms are saved on the backend. Sign in
+            again after reloading to restore your rooms. Expenses, budgets and
+            repayments are currently local preview data.
           </BrandText>
           <BrandText style={styles.description}>
-            Authentication and cloud sync are not connected. Adding a roommate
-            creates a local member; it does not send an invitation or create an
-            account.
+            Authentication is connected to the API. Member additions and room
+            edits are not synchronized yet. Adding a roommate creates a local
+            member; it does not send an invitation or create an account.
           </BrandText>
           <BrandText style={styles.description}>
             Recording a payment updates your balances. It does not send money.

@@ -20,11 +20,11 @@ import { RoomPreviewCard } from "./components/RoomPreviewCard";
 import { useCreateRoomForm } from "./useCreateRoomForm";
 
 export function CreateRoomScreen() {
-  const { form, errors, change, create } = useCreateRoomForm();
+  const { form, errors, change, create, pending } = useCreateRoomForm();
   const nameRef = useRef<ComponentRef<typeof TextInput>>(null);
   const ownerRef = useRef<ComponentRef<typeof TextInput>>(null);
-  function submit() {
-    const result = create();
+  async function submit() {
+    const result = await create();
     if (!result) return;
     if (result.errors) {
       if (result.errors.name) nameRef.current?.focus();
@@ -129,13 +129,15 @@ export function CreateRoomScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={submit}
+            disabled={pending}
+            accessibilityState={{ disabled: pending, busy: pending }}
             style={({ pressed }) => [
               styles.create,
               pressed && { opacity: 0.7 },
             ]}
           >
             <BrandText weight="semibold" style={styles.createText}>
-              Create my room
+              {pending ? "Creating room..." : "Create my room"}
             </BrandText>
             <BrandIcon name="arrow" size={20} color="#FFFFFF" />
           </Pressable>
