@@ -27,16 +27,23 @@
       [
         "expo-router",
         {
-          "asyncRoutes": { "web": "production" }
+          "asyncRoutes": {
+            "web": "production"
+          }
         }
       ],
       [
         "expo-splash-screen",
         {
           "backgroundColor": "#F8F5EF",
-          "dark": { "backgroundColor": "#F8F5EF" }
+          "dark": {
+            "backgroundColor": "#F8F5EF"
+          }
         }
-      ]
+      ],
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,
